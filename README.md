@@ -28,16 +28,16 @@
 | [Figure E2.R](Code/Figure%20E2.R) | **Extended Data Fig. 2.** Regional clonotype sharing and spatial analyses. |
 | [Figure E4j.R](Code/Figure%20E4j.R) | **Extended Data Fig. 4j.** IFI30 expression in in-house single-cell and bulk RNA-seq cohorts and TCGA-LIHC. Inputs belong in `data/IFI30_expression/`. |
 | [figure_helpers.R](Code/figure_helpers.R) | Shared figure functions and colors. Run figure scripts from the repository root. Set `SIPEAC_PYTHON` to select the spatial plotting interpreter. |
-| [06_Sequencing_QC.R](Code/06_Sequencing_QC.R), [06_sequencing_qc_functions.R](Code/06_sequencing_qc_functions.R) | Read depth, BCR coverage, housekeeping-gene recovery, and BCR redundancy (Extended Data Fig. 1b–e). |
-| [08_New_antibody_selection.R](Code/08_New_antibody_selection.R) | Candidate antibody selection. |
-| [10_Isotype_expansion.R](Code/10_Isotype_expansion.R) | Isotype abundance and clonal expansion across tissues. |
-| [11_TCGA_antigen.R](Code/11_TCGA_antigen.R) | TCGA-LIHC antigen expression by tissue and TLS status. |
-| [12_Antibody_TLS.R](Code/12_Antibody_TLS.R) | Fraction of antibody-positive bins inside TLS. |
-| [15_Antibody_phylogeny.R](Code/15_Antibody_phylogeny.R) | Antibody families and spatial lineage trees. |
-| [16_ssDNA_prepare.R](Code/16_ssDNA_prepare.R) | ssDNA segmentation data and coordinate export. |
-| [17_ssDNA_pairing.R](Code/17_ssDNA_pairing.R) | SIPEAC pairing against ssDNA and single-cell references. Run once per `bin_size` (20, 50, and 110). |
-| [18_ssDNA_reference.R](Code/18_ssDNA_reference.R) | Direct ssDNA pairing against the single-cell reference. |
-| [19_ssDNA_comparison.R](Code/19_ssDNA_comparison.R) | ANOVA and Tukey comparisons of ssDNA and three spatial resolutions. Run after scripts 17 and 18. |
+| [sequencing_qc.R](Code/sequencing_qc.R), [sequencing_qc_functions.R](Code/sequencing_qc_functions.R) | Read depth, BCR coverage, housekeeping-gene recovery, and BCR redundancy (Extended Data Fig. 1b–e). |
+| [select_candidate_antibodies.R](Code/select_candidate_antibodies.R) | Candidate antibody selection. |
+| [isotype_abundance_and_expansion.R](Code/isotype_abundance_and_expansion.R) | Isotype abundance and clonal expansion across tissues. |
+| [tcga_lihc_antigen_expression.R](Code/tcga_lihc_antigen_expression.R) | TCGA-LIHC antigen expression by tissue and TLS status. |
+| [antibody_tls_localization.R](Code/antibody_tls_localization.R) | Fraction of antibody-positive bins inside TLS. |
+| [antibody_lineage_trees.R](Code/antibody_lineage_trees.R) | Antibody families and spatial lineage trees. |
+| [prepare_ssdna_coordinates.R](Code/prepare_ssdna_coordinates.R) | ssDNA segmentation data and coordinate export. |
+| [evaluate_sipeac_pairing.R](Code/evaluate_sipeac_pairing.R) | SIPEAC pairing against ssDNA and single-cell references. Run once per `bin_size` (20, 50, and 110). |
+| [evaluate_ssdna_pairing.R](Code/evaluate_ssdna_pairing.R) | Direct ssDNA pairing against the single-cell reference. |
+| [compare_pairing_resolutions.R](Code/compare_pairing_resolutions.R) | ANOVA and Tukey comparisons of ssDNA and three spatial resolutions. Run after [evaluate_sipeac_pairing.R](Code/evaluate_sipeac_pairing.R) and [evaluate_ssdna_pairing.R](Code/evaluate_ssdna_pairing.R). |
 | [utils_io.R](Code/utils_io.R) | Project paths and table I/O. |
 | [utils_plot.R](Code/utils_plot.R), [utils_spatial_plot.py](Code/utils_spatial_plot.py) | Figure export and spatial plotting. |
 | [utils_spatial_expand.R](Code/utils_spatial_expand.R) | Expand spatial regions by a specified number of layers. |

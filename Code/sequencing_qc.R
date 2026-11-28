@@ -9,7 +9,7 @@ library(ggplot2)
 library(scales)
 library(readxl)
 library(Matrix)
-source("Code/06_sequencing_qc_functions.R")
+source("Code/sequencing_qc_functions.R")
 
 options(stringsAsFactors = FALSE, warn = 1)
 set.seed(2026)
