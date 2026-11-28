@@ -1,16 +1,15 @@
 #### Packages and paths ####
 PROJECT_ROOT <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 data_dir <- file.path(PROJECT_ROOT, "data")
-source("Code/Extended_Analyses/utils_io.R")
-source("Code/Extended_Analyses/utils_plot.R")
+source("Code/utils_io.R")
+source("Code/utils_plot.R")
 library(dplyr)
 library(purrr)
 library(ggplot2)
 library(scales)
-library(patchwork)
 library(readxl)
 library(Matrix)
-source("Code/Extended_Analyses/06_sequencing_qc_functions.R")
+source("Code/06_sequencing_qc_functions.R")
 
 options(stringsAsFactors = FALSE, warn = 1)
 set.seed(2026)
@@ -245,32 +244,8 @@ if (cfg$stage %in% c("all", "plot")) {
     labs(x = "Libraries ranked by SC", y = "Sample coverage (SC)", title = "BCR sample coverage") +
     theme_panel()
 
-  p_c <- plot_gene_curve("All genes", "All-gene recovery")
   p_d <- plot_gene_curve("Housekeeping", "Housekeeping recovery") +
     theme(legend.position = "none")
-
-  saturation_plot <- saturation %>%
-    mutate(
-      platform = factor(platform, levels = names(platform_colors)),
-      layer = factor(layer, levels = c("All genes", "Housekeeping"))
-    )
-
-  p_e <- ggplot(saturation_plot, aes(platform, saturation_pct, color = platform)) +
-    geom_hline(yintercept = 95, linetype = "dashed", linewidth = 0.30, color = "grey50") +
-    geom_boxplot(width = 0.46, outlier.shape = NA, linewidth = 0.36, fill = "white") +
-    geom_point(
-      position = position_jitter(width = 0.11, height = 0, seed = 2026),
-      size = 0.82, alpha = 0.68
-    ) +
-    facet_wrap(~layer, nrow = 1) +
-    scale_color_manual(values = platform_colors) +
-    scale_y_continuous(
-      labels = function(x) paste0(x, "%"), limits = c(70, 101),
-      breaks = c(70, 80, 90, 95, 100), expand = expansion(mult = c(0.02, 0.04))
-    ) +
-    labs(x = NULL, y = "Observed / fitted Vmax (%)", title = "Recovery relative to Vmax") +
-    theme_panel(base_size = 8.0) +
-    theme(axis.text.x = element_text(angle = 26, hjust = 1), legend.position = "none")
 
   spearman <- cor.test(qc$total_reads, qc$BCR_saturation, method = "spearman", exact = FALSE)
 
@@ -292,52 +267,8 @@ if (cfg$stage %in% c("all", "plot")) {
 
   save_figure(p_a, "R4_Q8f_panel_A_reads_depth", 3.1, 3.0)
   save_figure(p_b, "R4_Q8f_panel_B_BCR_iNEXT_coverage", 3.1, 3.0)
-  save_figure(p_c, "R4_Q8f_panel_C_all_gene_recovery", 3.1, 3.0)
   save_figure(p_d, "R4_Q8f_panel_D_housekeeping_recovery", 3.1, 3.0)
-  save_figure(p_e, "R4_Q8f_panel_E_gene_saturation_summary", 3.1, 3.0)
   save_figure(p_f, "R4_Q8f_panel_F_reads_vs_BCR_saturation", 3.1, 3.0)
-
-  legend_right <- theme(
-    legend.position = "right",
-    legend.text = element_text(size = 6.3),
-    legend.title = element_text(size = 7.0, face = "bold"),
-    legend.key.size = grid::unit(7, "pt"),
-    legend.spacing.y = grid::unit(0.5, "pt"),
-    legend.margin = margin(0, 0, 0, 0),
-    legend.box.background = element_blank(),
-    legend.background = element_blank()
-  )
-
-  p_a_combined <- p_a +
-    guides(fill = guide_legend(title = "Tissue", ncol = 1, override.aes = list(shape = 22, size = 3.2))) +
-    legend_right
-  p_b_combined <- p_b +
-    guides(fill = guide_legend(title = "SC", ncol = 1, override.aes = list(shape = 22, size = 3.2))) +
-    legend_right
-  p_c_combined <- p_c +
-    guides(color = guide_legend(title = "Platform", ncol = 1, override.aes = list(linewidth = 1.2))) +
-    legend_right
-  p_f_combined <- p_f +
-    guides(fill = guide_legend(
-      title = "Tissue", ncol = 1,
-      override.aes = list(shape = 22, size = 3.2, alpha = 1)
-    )) +
-    legend_right
-
-  combined <- (
-    (p_a_combined | p_b_combined | p_c_combined) /
-      (p_d | p_e | p_f_combined)
-  ) +
-    plot_layout(guides = "keep") +
-    plot_annotation(
-      tag_levels = "a",
-      theme = theme(
-        plot.tag = element_text(face = "bold", size = 10.5),
-        plot.margin = margin(2, 3, 2, 3)
-      )
-    )
-
-  save_figure(combined, "R4_Q8_sequencing_CNS_summary", 9.3, 5.85)
 
   write.csv(qc, file.path(cfg$table_dir, "QC_metrics_supplementary.csv"), row.names = FALSE)
   write.csv(coverage, file.path(cfg$table_dir, "iNEXT_coverage_saturation.csv"), row.names = FALSE)
@@ -425,5 +356,4 @@ if (cfg$stage %in% c("all", "plot")) {
     "[done] samples: QC=%d, BCR=%d, Stereo=%d, SMRT=%d, scRNA=%d",
     nrow(qc), nrow(coverage), length(sample_45), length(sample_45), length(sc_samples)
   ))
-  message("[done] figure: ", file.path(cfg$figure_dir, "R4_Q8_sequencing_CNS_summary.pdf"))
 }

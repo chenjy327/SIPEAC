@@ -1,6 +1,6 @@
 source("Code/figure_helpers.R")
 
-#### Figure E1B smrt igh ====
+#### ED1f smrt igh ====
 P1 <- fread('~/P1_all_ontissue_clone_list.csv') 
 P1$cloneId <- paste0('P1_',P1$cloneId )
 P1 <- P1[,c('cloneId','allCHitsWithScore','cloneCount')]
@@ -40,7 +40,7 @@ p <- ggpie(pie_df, "value", label = labs,
 save_plot(p, '~/smrt_BCR_IGH', if_pdf = T,
           width = 4, height = 4)
 
-#### Figure E1B smrt igl ====
+#### ED1f smrt igl ====
 merge_vdj$isotype <- substr(merge_vdj$allCHitsWithScore,1,4)
 cur_meta <- subset(merge_vdj,isotype %in% c('IGLC','IGKC'))
 pie_df <- cur_meta %>% dplyr::group_by(isotype) %>% 
@@ -63,31 +63,7 @@ save_plot(p, '~/Smrt_BCR_IGK_pie', if_pdf = T,
           width = 4, height = 4)
 
 
-
-#### Figure E1B smrt tcr ====
-merge_vdj$isotype <- substr(merge_vdj$allCHitsWithScore,1,4)
-cur_meta <- subset(merge_vdj,isotype %in% c('TRBC','TRAC'))
-pie_df <- cur_meta %>% dplyr::group_by(isotype) %>% 
-  dplyr::summarise(value=sum(cloneCount))
-
-pie_df$ratio <- pie_df$value/sum(pie_df$value)
-pie_df$percent <- percent(pie_df$ratio, accuracy = 0.1)
-pie_df$isotype <- factor(pie_df$isotype, levels = c("TRBC", "TRAC"))
-fill_colors <- c("#fdc7d4",
-                 "#ef8e89")
-names(fill_colors) <- c("TRBC", "TRAC")
-
-labs <- paste0(pie_df$isotype, " (", pie_df$percent, ")")
-
-p <- ggpie(pie_df, "value", label = labs,
-           lab.pos = "in", lab.font = "white",
-           fill = "isotype", color = NULL,
-           palette = fill_colors)
-save_plot(p, '~/smrt_SC_TCR_isotype', if_pdf = T,
-          width = 4, height = 4)
-save_table(pie_df, "~/smrt_SC_TCR_isotype_df")
-
-#### Figure E1B sc igh ====
+#### ED1f sc igh ====
 sc_bcr <- fread('~/20220309_BCSA23_Bcell_filtered_contig_annotations.csv')
 cur_meta <- subset(sc_bcr,chain=='IGH')
 cur_meta <- subset(cur_meta,c_gene!='')
@@ -120,7 +96,7 @@ p <- ggpie(pie_df, "value", label = labs,
 save_plot(p, '~/SC_BCR_IGH', if_pdf = T,
           width = 4, height = 4)
 
-#### Figure E1B sc igl ====
+#### ED1f sc igl ====
 
 cur_meta <- subset(sc_bcr,chain!='IGH')
 pie_df <- cur_meta %>% dplyr::group_by(chain) %>% 
@@ -145,8 +121,6 @@ p <- ggplot() + geom_arc_bar(data=pie_df,
                              stat = "pie",
                              aes(x0=0,y0=0,r0=1,r=2,
                                  amount=ratio, fill=chain
-                                 # explode=c(0.05,0.1,0.05,0.05,
-                                 #           0.05,0.05,0.05,0.05,0.05,0.1,0.1)
                              )
 ) + scale_fill_manual(values = fill_colors)+ theme(legend.position = "none")+
   theme(panel.grid.major = element_blank(),
@@ -156,7 +130,7 @@ p <- ggplot() + geom_arc_bar(data=pie_df,
         axis.text.x = element_blank(),
         legend.title=element_blank(), 
         panel.border = element_blank(),
-        panel.background = element_blank())+#去除没用的ggplot背景，坐标轴
+        panel.background = element_blank())+
   xlab("")+ylab('')
 save_plot(p, "~/SC_BCR_IGK_circle", if_pdf = T,
           width = 4, height = 4)
@@ -164,30 +138,7 @@ print(sum(pie_df$value))
 save_table(pie_df, "~/SC_BCR_IGK_circle_df")
 
 
-
-#### Figure E1B sc tcr ====
-sc_tcr <- fread('~/20220309_BCSA23_Tcel_filtered_contig_annotations.csv')
-pie_df <- sc_tcr %>% dplyr::group_by(chain) %>% 
-  dplyr::summarise(value = n())
-pie_df$ratio <- pie_df$value/sum(pie_df$value)
-pie_df$percent <- percent(pie_df$ratio, accuracy = 0.1)
-pie_df$chain <- factor(pie_df$chain, levels = c("TRB", "TRA"))
-fill_colors <- c("#fdc7d4",
-                 "#ef8e89")
-names(fill_colors) <- c("TRB", "TRA")
-
-labs <- paste0(pie_df$chain, " (", pie_df$percent, ")")
-
-p <- ggpie(pie_df, "value", label = labs,
-           lab.pos = "in", lab.font = "white",
-           fill = "chain", color = NULL,
-           palette = fill_colors)
-save_plot(p, '~/BC_SC_TCR_isotype', if_pdf = T,
-          width = 4, height = 4)
-save_table(pie_df, "~/BC_SC_TCR_isotype_df")
-
-
-#### Figure E1C smrt igh ####
+#### ED1g smrt igh ####
 sci_p1_clone <- readRDS("~/sci_p1_clone.rds")
 sci_p1_clone$sample <- "p1"
 sci_p1_clone <- sci_p1_clone %>% dplyr::select(-"locus")
@@ -213,8 +164,6 @@ names(fill_colors) <- c("Expanded >= 10", "Expanded < 10", "Singleton")
 labs <- paste0(pie_df$expand_type, " (", pie_df$percent, ")")
 
 
-
-
 p <- ggplot() + geom_arc_bar(data=pie_df,
                              stat = "pie",
                              aes(x0=0,y0=0,r0=1,r=2,
@@ -229,61 +178,12 @@ p <- ggplot() + geom_arc_bar(data=pie_df,
         axis.text.x = element_blank(),
         legend.title=element_blank(), 
         panel.border = element_blank(),
-        panel.background = element_blank())+#去除没用的ggplot背景，坐标轴
+        panel.background = element_blank())+
   xlab("")+ylab('')
 save_plot(p, "~/BC-smrt-IGH-circle", if_pdf = T,
           width = 6, height = 6)
 
-#### Figure E1C smrt tcr ####
-sci_p1_clone <- readRDS("~/sci_p1_clone.rds")
-sci_p1_clone$sample <- "p1"
-sci_p1_clone <- sci_p1_clone %>% dplyr::select(-"locus")
-sci_p2_clone <- readRDS("~/sci_p2_clone.rds")
-sci_p2_clone$sample <- "p2"
-sci_clone <- rbind(sci_p1_clone, sci_p2_clone)
-sci_clone$clone_id <- paste(sci_clone$sample, sci_clone$cloneid, sep = "_")
-sci_clone <- sci_clone[grepl("TRB", sci_clone$cloneid),]
-clones <- dplyr::group_by(sci_clone, clone_id) %>% 
-  dplyr::summarise(bin_count = n()) %>% as.data.frame()
-clones <-  clones  %>%
-  dplyr::mutate(expand_type =  dplyr::case_when(
-    bin_count >= 10 ~ "Expanded >= 10",
-    bin_count == 1 ~ "Singleton",
-    bin_count > 1 & bin_count < 10 ~"Expanded < 10"
-  ))
-pie_df <- clones %>% dplyr::group_by(expand_type) %>% 
-  dplyr::summarise(value = n())
-pie_df$ratio <- pie_df$value/sum(pie_df$value)
-pie_df$percent <- percent(pie_df$ratio, accuracy = 0.1)
-fill_colors <- c("#946625", "#edb55a", "#65a3d1")
-names(fill_colors) <- c("Expanded >= 10", "Expanded < 10", "Singleton")
-labs <- paste0(pie_df$expand_type, " (", pie_df$percent, ")")
-
-
-
-p <- ggplot() + geom_arc_bar(data=pie_df,
-                             stat = "pie",
-                             aes(x0=0,y0=0,r0=1,r=2,
-                                 amount=ratio, fill=expand_type
-                                 # explode=c(0.05,0.1,0.05,0.05,
-                                 #           0.05,0.05,0.05,0.05,0.05,0.1,0.1)
-                             )
-) + scale_fill_manual(values = fill_colors)+ theme(legend.position = "none")+
-  theme(panel.grid.major = element_blank(),
-        panel.grid.minor = element_blank(),
-        axis.ticks = element_blank(), 
-        axis.text.y = element_blank(),
-        axis.text.x = element_blank(),
-        legend.title=element_blank(), 
-        panel.border = element_blank(),
-        panel.background = element_blank())+#去除没用的ggplot背景，坐标轴
-  xlab("")+ylab('')
-save_plot(p, "~/BC-smrt-TRB-circle", if_pdf = T,
-          width = 6, height = 6)
-
-
-
-#### Figure E1C sc igh ####
+#### ED1g sc igh ####
 IGH <- subset(sc_bcr,chain == 'IGH')
 IGH <- subset(IGH,c_gene!='')
 a <- IGH %>% 
@@ -309,8 +209,6 @@ p <- ggplot() + geom_arc_bar(data=pie_df,
                              stat = "pie",
                              aes(x0=0,y0=0,r0=1,r=2,
                                  amount=ratio, fill=expand_type
-                                 # explode=c(0.05,0.1,0.05,0.05,
-                                 #           0.05,0.05,0.05,0.05,0.05,0.1,0.1)
                              )
 ) + scale_fill_manual(values = fill_colors)+
   theme(panel.grid.major = element_blank(),
@@ -320,62 +218,11 @@ p <- ggplot() + geom_arc_bar(data=pie_df,
         axis.text.x = element_blank(),
         legend.title=element_blank(), 
         panel.border = element_blank(),
-        panel.background = element_blank())+#去除没用的ggplot背景，坐标轴
+        panel.background = element_blank())+
   xlab("")+ylab('')+ggtitle(paste0("all_",sum(pie_df$value)))
 save_plot(p, glue('~/SC_IGH_expand_circle'), if_pdf = T,
           width = 6, height = 6)
-#### Figure E1C sc tcr ####
-
-sc_TCR <- fread('~/20220309_BCSA23_Tcel_filtered_contig_annotations.csv')
-TRB <- subset(sc_TCR,chain == 'TRB')
-a <- TRB %>% 
-  group_by(raw_clonotype_id) %>% 
-  summarise(count=n())
-Expanded10 <- a[a$count>=10,]$raw_clonotype_id
-Expanded <- a[a$count>1 & a$count<10,]$raw_clonotype_id
-Singleton <- a[a$count==1,]$raw_clonotype_id
-a$expand_type <- ''
-a[a$raw_clonotype_id %in% Expanded10,]$expand_type <- 'Expanded >= 10'
-a[a$raw_clonotype_id %in% Expanded,]$expand_type <- 'Expanded < 10'
-a[a$raw_clonotype_id %in% Singleton,]$expand_type <- 'Singleton'
-
-pie_df <- a %>% dplyr::group_by(expand_type) %>% 
-  dplyr::summarise(value = n())
-pie_df$ratio <- pie_df$value/sum(pie_df$value)
-pie_df$percent <- percent(pie_df$ratio, accuracy = 0.1)
-fill_colors <- c( "Expanded >= 10"='#7E5E2B',"Expanded < 10" = "#f6ba59","Singleton" = "#65abde" )
-
-labs <- paste0(pie_df$expand_type, " (", pie_df$percent, ")")
-
-p <- ggpie(pie_df, "value", label = labs,
-           lab.pos = "in", lab.font = "white",
-           fill = "expand_type", color = NULL,
-           palette = fill_colors)
-save_plot(p, '~/SC_TRB_expand', if_pdf = T,
-          width = 4, height = 4)
-save_table(pie_df, '~/SC_TRB_expand_df')
-
-p <- ggplot() + geom_arc_bar(data=pie_df,
-                             stat = "pie",
-                             aes(x0=0,y0=0,r0=1,r=2,
-                                 amount=ratio, fill=expand_type
-                                 # explode=c(0.05,0.1,0.05,0.05,
-                                 #           0.05,0.05,0.05,0.05,0.05,0.1,0.1)
-                             )
-) + scale_fill_manual(values = fill_colors)+
-  theme(panel.grid.major = element_blank(),
-        panel.grid.minor = element_blank(),
-        axis.ticks = element_blank(), 
-        axis.text.y = element_blank(),
-        axis.text.x = element_blank(),
-        legend.title=element_blank(), 
-        panel.border = element_blank(),
-        panel.background = element_blank())+#去除没用的ggplot背景，坐标轴
-  xlab("")+ylab('')+ggtitle(paste0("all_",sum(pie_df$value)))
-save_plot(p, glue('~/T注释/SC_TRB_expand_circle'), if_pdf = T,
-          width = 6, height = 6)
-
-#### Figure E1D ####
+#### ED1i ####
 bcr_merge <- readRDS("/Users/mac/Desktop/Rproject/Pacbio/文章/RDS/merged_bcr.rds")
 tcr_merge <- readRDS("/Users/mac/Desktop/Rproject/Pacbio/文章/RDS/merged_tcr.rds")
 
@@ -395,7 +242,6 @@ for (i in cur_gene) {
                        name = glue("2907T_{i}_count"),
                        if_count = T)
 }
-
 
 
 bcr_isotype <- c('IGHA1', 'IGHA2',  'IGHD', 'IGHG1', 'IGHG2', 'IGHG3', 'IGHG4',  'IGHM',  'IGKC', 'IGLC')
@@ -418,8 +264,6 @@ for (i in bcr_isotype) {
 }
 
 
-
-
 tcr_isotype <- c("TRA","TRB",  "TRG", "TRD")
 for (i in tcr_isotype) {
   print(glue("{i}"))
@@ -427,7 +271,6 @@ for (i in tcr_isotype) {
   isotype <- isotype$Bin50_BinID %>% table() %>% as.data.frame()
   colnames(isotype) <- c("BinID",i)
   isotype[,i] <- i
-  # isotype$BinID <- paste0(glue("2907T_"),isotype$BinID)
   obj_i <- obj
   
   obj_i@meta.data <- dplyr::left_join(obj_i@meta.data, isotype, by = "BinID") %>% column_to_rownames(var="BinID")

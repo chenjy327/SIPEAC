@@ -1,18 +1,14 @@
 #### SIPEAC在ssDNA与scRNA参考下的比较 ====
 PROJECT_ROOT <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 data_dir <- file.path(PROJECT_ROOT, "data")
-source("Code/Extended_Analyses/utils_io.R")
-source("Code/Extended_Analyses/utils_plot.R")
+source("Code/utils_io.R")
 input_dir <- file.path(data_dir, "hzy")
 processed_dir <- file.path(dirs$processed, "hzy")
 table_dir <- file.path(dirs$tables, "hzy", "ssDNA")
-figure_dir <- file.path(dirs$figures, "hzy")
 library(tidyr)
 library(data.table)
 library(dplyr)
 library(glue)
-library(ggplot2)
-library(ggpubr)
 
 changeo_out <- readRDS(file.path(input_dir, "ssDNA/merge4.rds"))
 
@@ -152,32 +148,3 @@ write.csv(results_old, file.path(table_dir, glue("acc_eff_old_gold_bin{bin_size}
 print(results_new)
 
 print(results_old)
-
-df_plot <- bind_rows(results_new %>% mutate(gold = "New gold standard"), results_old %>% mutate(gold = "Old gold standard")) %>% 
-    filter(!is.na(acc)) %>% mutate(gold = factor(gold, levels = c("Old gold standard", "New gold standard")))
-
-p <- ggplot(df_plot, aes(x = gold, y = acc, fill = gold)) + geom_boxplot(width = 0.55, outlier.shape = NA, 
-    alpha = 0.55, color = "grey25", size = 0.5) + geom_jitter(width = 0.12, size = 1.8, alpha = 0.65, 
-    color = "grey15", shape = 16) + stat_summary(fun = median, geom = "point", shape = 23, size = 3.2, 
-    fill = "white", color = "black", stroke = 0.8) + stat_compare_means(method = "wilcox.test", 
-    label = "p.format", label.y = max(df_plot$acc, na.rm = TRUE) * 1.05, size = 4.2) + scale_fill_manual(values = c(`Old gold standard` = "#F4A582", 
-    `New gold standard` = "#92C5DE")) + labs(x = NULL, y = "Accuracy (acc)", title = "Accuracy: New vs Old gold standard", 
-    subtitle = glue("mean(New) = {round(mean(results_new$acc, na.rm=TRUE),3)} | ", "mean(Old) = {round(mean(results_old$acc, na.rm=TRUE),3)}")) + 
-    theme_bw(base_size = 13) + theme(legend.position = "none", plot.title = element_text(face = "bold"), 
-    plot.subtitle = element_text(color = "grey35"), axis.text.x = element_text(size = 12, color = "black"), 
-    panel.grid.minor = element_blank())
-
-print(p)
-
-dir.create(dirname(file.path(figure_dir, glue("acc_boxplot_new_vs_old_bin{bin_size}.png"))), recursive = TRUE, 
-    showWarnings = FALSE)
-
-ggsave(file.path(figure_dir, glue("acc_boxplot_new_vs_old_bin{bin_size}.png")), p, width = 6.5, 
-    height = 5.5, dpi = 300)
-
-dir.create(dirname(file.path(figure_dir, glue("acc_boxplot_new_vs_old_bin{bin_size}.pdf"))), recursive = TRUE, 
-    showWarnings = FALSE)
-
-ggsave(file.path(figure_dir, glue("acc_boxplot_new_vs_old_bin{bin_size}.pdf")), p, width = 6.5, 
-    height = 5.5)
-

@@ -13,9 +13,7 @@ parser.add_argument('-s', '--sample', type=str, help='sample name')
 args = parser.parse_args()
 
 root_dir = args.rootdir
-# root_dir = '/data/yuchen/pacbio/stereo_seq/A4/'
 sample = args.sample
-# sample = 'A4'
 
 os.chdir(root_dir)
 
@@ -50,5 +48,3 @@ for read in raw_bf:
         new_bf.write(read)
 raw_bf.close()
 new_bf.close()
-
-

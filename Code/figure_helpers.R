@@ -1,6 +1,3 @@
-# Figure1.R、Figure E1.R、Figure E2.R、Figure2,E3.R、Figure3.R 共用的函数和颜色
-# 摘自原来的 各种包和颜色.R，只保留这几份脚本用到的部分
-# 工作目录设为 SIPEAC 根目录后 source
 
 suppressPackageStartupMessages({
   library(glue)
@@ -19,11 +16,11 @@ suppressPackageStartupMessages({
   library(ComplexHeatmap)
 })
 
-source("Code/Extended_Analyses/utils_spatial_expand.R")
+source("Code/utils_spatial_expand.R")
 
 # python 路径可用环境变量 SIPEAC_PYTHON 指定
 PYTHON_BIN <- Sys.getenv("SIPEAC_PYTHON", "python3")
-PLOT_CLUSTER_PY <- "Code/Extended_Analyses/utils_spatial_plot.py"
+PLOT_CLUSTER_PY <- "Code/utils_spatial_plot.py"
 
 mycolor_merge <- c("#EE3743", "#33a02c", "#0B7FAB", "#6a3d9a", "#ff5084", "#ff7f00", "#01ceff", "#F6A9BD", "#fdbf6f", "#c51b7d",
                    "#6F6C9E", "#01665e", "#a6cee3", "#b2df8a", "#ffff99", "#bf812d",  "#999999", "#BB7DB2", "#824615", "#ffff33", "#86DBD4",
@@ -58,8 +55,8 @@ mean_fun <- function(x){
 
 SpatialFeaturePython <- function(obj,
                                  if_gene = F,
-                                 plot_item, # plot的基因
-                                 prefix, # 当前路径
+                                 plot_item,
+                                 prefix,
                                  if_tls_contour = "F",
                                  name = "",
                                  vmin = "",
@@ -70,7 +67,6 @@ SpatialFeaturePython <- function(obj,
     dir.create(prefix, recursive = T)
   }
 
-  # 创建临时元数据tmp_meta，包括"row"、"col"和plot_item列
   tmp_meta <- obj@meta.data
   row_n <- rownames(obj@meta.data)
   if(if_gene){
@@ -92,25 +88,21 @@ SpatialFeaturePython <- function(obj,
   }
   name <- glue("{name}")
   rownames(tmp_meta) <- row_n
-  # 将hcc_st@images$slice1@coordinates写入到df_pos_tmp.txt文件中
   write.table(obj@images$slice1@coordinates, glue('{prefix}/df_pos_tmp.txt'), quote=F, sep='\t')
-  # 将tmp_meta写入到df_meta_tmp.txt文件中
   write.table(tmp_meta, glue('{prefix}/df_meta_tmp.txt'), quote=F, sep='\t')
 
   command <- glue("{PYTHON_BIN} {PLOT_CLUSTER_PY} -i {plot_item} --plot_type FeaturePlot -o {prefix} -n {name} --plot_tls_contour {if_tls_contour} --vmin {vmin} --vmax {vmax}")
   system(command)
 
-  # colorbar
   command <- glue("{PYTHON_BIN} {PLOT_CLUSTER_PY} -i {plot_item} --plot_type Colorbar -o {prefix} -n {name} --vmin {vmin} --vmax {vmax}")
   system(command)
 
-  # 删除临时文件
   system(glue('rm {prefix}/df_pos_tmp.txt {prefix}/df_meta_tmp.txt'))
 }
 
 SpatialDimPython <- function(obj,
-                             plot_item, # plot的基因
-                             prefix, # 当前路径
+                             plot_item,
+                             prefix,
                              tmp_color,
                              name,
                              plot_order = NULL,
@@ -120,12 +112,10 @@ SpatialDimPython <- function(obj,
     dir.create(prefix, recursive = T)
   }
 
-  # 设置绘图顺序为当前单元格值的列表
   if(is.null(plot_order)){
     plot_order <- unique(obj@meta.data[[plot_item]]) %>% as.character()
   }
 
-  # 创建临时元数据tmp_meta，包括"row","col"和plot_item列
   row_n <- rownames(obj@meta.data)
   tmp_meta <- obj@meta.data
   rownames(tmp_meta) <- tmp_meta$BinID
@@ -137,17 +127,14 @@ SpatialDimPython <- function(obj,
   rownames(tmp_meta) <- row_n
 
   tmp_color <- str_c(tmp_color, collapse=' ')
-  # 将hcc_st@images$slice1@coordinates写入到df_pos_tmp.txt文件中
   pos_tmp <- obj@images$slice1@coordinates
   write.table(pos_tmp, glue('{prefix}/df_pos_tmp.txt'), quote=F, sep='\t')
 
-  # 将tmp_meta写入到df_meta_tmp.txt文件中
   write.table(tmp_meta, glue('{prefix}/df_meta_tmp.txt'), quote=F, sep='\t')
 
   tmp <- str_c(plot_order, collapse=' ')
   command <- glue("{PYTHON_BIN} {PLOT_CLUSTER_PY} -i {plot_item} --plot_type DimPlot -o {prefix} --plot_order '{tmp}' -n {name} --plot_color '{tmp_color}' --plot_tls_contour {if_tls_contour}")
   system(command)
-  # 删除临时文件
   system(glue('rm {prefix}/df_pos_tmp.txt {prefix}/df_meta_tmp.txt'))
 }
 
@@ -160,10 +147,8 @@ ST_nor_sca <- function(data_obj) {
     print('The current default assay of seurat object is \'Spatial\'')
   }
 
-  #去掉在所有spot中表达量为0的基因
   genes_use <- row.names(data_obj)[rowSums(data_obj[['Spatial']]@counts)!=0]
 
-  #去掉线粒体核糖体等基因
   genes_use <- genes_use[which(!grepl('^MT-', genes_use))]
   genes_use <- genes_use[which(!grepl('^RPS', genes_use))]
   genes_use <- genes_use[which(!grepl('^RPL', genes_use))]
@@ -172,7 +157,6 @@ ST_nor_sca <- function(data_obj) {
 
   data_obj <- subset(data_obj, features = genes_use)
 
-  #去掉所有基因表达量都为0的spot
   spots_use <- colnames(data_obj)[colSums(data_obj[['Spatial']]@counts)!=0]
 
   data_obj <- subset(data_obj, cells = spots_use)

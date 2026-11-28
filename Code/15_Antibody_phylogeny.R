@@ -1,8 +1,8 @@
 #### 新增抗体家族与TLS系统发育树 ====
 PROJECT_ROOT <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 data_dir <- file.path(PROJECT_ROOT, "data")
-source("Code/Extended_Analyses/utils_io.R")
-source("Code/Extended_Analyses/utils_plot.R")
+source("Code/utils_io.R")
+source("Code/utils_plot.R")
 input_dir <- file.path(data_dir, "hzy")
 processed_dir <- file.path(dirs$processed, "hzy")
 table_dir <- file.path(dirs$tables, "hzy")
@@ -351,4 +351,3 @@ if (length(bin_info_list) > 0) {
         showWarnings = FALSE)
     write.csv(all_bin_info, file.path(table_dir, "phylogeny/bin_info_table.csv"), row.names = FALSE)
 }
-

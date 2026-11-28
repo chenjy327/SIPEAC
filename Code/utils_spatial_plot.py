@@ -63,7 +63,7 @@ df_pos = df_pos[['row', 'col']]
 df_pos['row'] = df_pos['row'] - min(df_pos['row']) + 1          # 预留5格作为边框
 df_pos['col'] = df_pos['col'] - min(df_pos['col']) + 1
 
-# 将行列交换 
+# Image coordinates use column first, then row.
 df_pos['tmp'] = df_pos['row'].copy()
 df_pos['row'] = df_pos['col']
 df_pos['col'] = df_pos['tmp']
@@ -87,7 +87,6 @@ edgeXY = np.where(edge == 1)      # 获取edge的坐标
 
 Sizef = 5
 backcolor = "#eaeaea"
-# featureplot
 
 def plot_contour(df_plot, spot_row, spot_col, drawtype, lineC='#000000',lineW=1, ax = None):
     """
@@ -97,18 +96,15 @@ def plot_contour(df_plot, spot_row, spot_col, drawtype, lineC='#000000',lineW=1,
         color='#000000',linewidth=1 绘图参数:轮廓线颜色与宽度
     """ 
     def drawedge(df_data, spot_row, spot_col, lineC='#000000',lineW=1, ax = None):
-        # 构建灰度图像
         bin_f = np.full((spot_col+2, spot_row+2), 0, dtype="uint8")         # 构建图像  
         bin_f[df_data['col'].values, df_data['row'].values] = 1             
         kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))       # 构建形态学算子
         erode = cv2.dilate(bin_f, kernel)                                   # 扩增图像（为了勾画TLS外一圈的轮廓）
 
-        # 识别灰度图像轮廓坐标
         _, thresh = cv2.threshold(erode,  0.8, 1, cv2.THRESH_BINARY)
         plot_contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)      # 4. 执行边缘检测，获取轮廓
         
         for contour in plot_contours:
-            # 取出连续相邻的坐标进行绘制
             curlist = [[i, i+1 if i+1 < len(contour) else 0] for i in range(len(contour))]
             plot_x = [[contour[cur_2][0][0]+1, contour[cur_1][0][0]+1] for cur_1, cur_2 in curlist]
             plot_y = [[contour[cur_2][0][1]+1, contour[cur_1][0][1]+1] for cur_1, cur_2 in curlist]
@@ -126,22 +122,7 @@ def plot_contour(df_plot, spot_row, spot_col, drawtype, lineC='#000000',lineW=1,
 
 
 def featureplot_inhouse(df_plot, item, prefix):
-    # fig, ax = plt.subplots(figsize=(Sizef * spot_row / spot_col, Sizef))
-    # ax.set_xlim((0 ,spot_row+3))
-    # ax.set_ylim((0, spot_col+3))
-    # r = 0.55
-    # r_ = ax.transData.transform([r,0])[0] - ax.transData.transform([0,0])[0]
-    # marker_size = np.pi * r_**2
-    # ax.scatter(x=df_plot['row']+1, y=df_plot['col']+1, c=list(df_plot[item]), s=marker_size, edgecolors='none',                         linewidth=0, cmap=cm)
-    # ax.scatter(x=edgeXY[1]+1, y=edgeXY[0]+1, c="#000000", s=marker_size, edgecolors="none")
-    # ax.set_xticks([])
-    # ax.set_yticks([])
-    # ax.axis('off')
-    # plt.subplots_adjust(left=0, bottom=0, right=1, top=1, hspace=0.1, wspace=0.1)
-    # # ax.figure.savefig(f'{prefix}.png', dpi=800)
-    # ax.figure.savefig(f'{prefix}/{name}.pdf')
     
-    # 主要得到spot_row的信息
     
     fig, ax = plt.subplots(figsize=(Sizef * spot_row / spot_col, Sizef))
     ax.set_xlim((0 ,spot_row+3))
@@ -152,15 +133,12 @@ def featureplot_inhouse(df_plot, item, prefix):
     ax.scatter(x=df_plot['row']+1, y=df_plot['col']+1, c=list(df_plot[item]), s=marker_size, edgecolors='none', linewidth=0, cmap=cm, vmin = vmin, vmax = vmax)
     if plot_tls_contour == "T":
         plot_contour(df_plot, spot_row, spot_col, 'TLS', '#000000', 0.5, ax = ax)
-    # ax.scatter(x=edgeXY[1]+1, y=edgeXY[0]+1, c="#000000", s=marker_size, edgecolors="none")
     ax.set_xticks([])
     ax.set_yticks([])
     ax.axis('off')
     plt.subplots_adjust(left=0, bottom=0, right=1, top=1, hspace=0.1, wspace=0.1)
     ax.figure.savefig(f'{prefix}/{name}.png', dpi=1200)
     ax.figure.savefig(f'{prefix}/{name}.pdf')
-
-
 
 
 def dimplot_inhouse(df_plot, item, prefix, plot_order, cols=mycolor):
@@ -174,14 +152,10 @@ def dimplot_inhouse(df_plot, item, prefix, plot_order, cols=mycolor):
     r_ = ax.transData.transform([r,0])[0] - ax.transData.transform([0,0])[0]
     marker_size = np.pi * r_**2
     print(marker_size)
-    # 首先将想要画的cluster绘制上去
     for cur_item in cur_dic.keys():
         df_highlight = df_plot[df_plot[item] == cur_item]
         ax.scatter(x=df_highlight['row']+1, y=df_highlight['col']+1, c=cur_dic[cur_item], s=marker_size, edgecolors='none')
-        # ax.scatter(x=df_highlight['row']+1, y=df_highlight['col']+1, c=cur_dic[cur_item],
-        # s=marker_size + 1, edgecolors=cur_dic[cur_item], linewidths=1, marker = 'o')
 
-    # 然后将其他的点全部绘制成为灰色
     back_ind = df_plot.copy()
     for cur_item in cur_dic.keys():
         back_ind = back_ind[back_ind[item] != cur_item]
@@ -208,7 +182,6 @@ def dimplot_inhouse(df_plot, item, prefix, plot_order, cols=mycolor):
     for cur_item in cur_dic.keys():
         df_highlight = df_plot[df_plot[item] == cur_item]
         ax.scatter(x=df_highlight['row']+1, y=df_highlight['col']+1, c=cur_dic[cur_item], s=marker_size, edgecolors='none', label=cur_item)
-        # 然后将其他的点全部绘制成为灰色
     back_ind = df_plot.copy()
     for cur_item in cur_dic.keys():
         back_ind = back_ind[back_ind[item] != cur_item]
@@ -234,19 +207,13 @@ def plot_colorbar(df_plot, item, prefix):
     sc = ax.scatter(x=df_plot['row'], y=df_plot['col'], c=list(df_plot[item]), s=marker_size, edgecolors='black', linewidth=0, cmap=cm, vmin = vmin, vmax = vmax)
     plt.cla()                                                           # 将绘制的图都清除
 
-    # formatter = mpl.ticker.StrMethodFormatter('{x:.0f}')                # 设置为刻度为整数
-    # cbar = fig.colorbar(sc, shrink=0.8, orientation='horizontal', ax=ax, format = formatter)
-    # cbar.set_ticks(np.arange(int(cbar.vmin), int(cbar.vmax+1)+1, (int(cbar.vmax+1) - int(cbar.vmin))/4))      # 设置整数刻度
     cbar = fig.colorbar(sc, shrink=0.8, orientation='horizontal', ax=ax)
     ax.set_xticks([])
     ax.set_yticks([])
     ax.axis('off')
     plt.subplots_adjust(left=0, bottom=0.4, right=1, top=1, hspace=0.1, wspace=0.1)
     plt.legend(prop={'family': 'SimHei', 'size': 6}, markerscale=4)
-    # ax.figure.savefig(f'{prefix}/{name}.colorbar.png', dpi=800)
     ax.figure.savefig(f'{prefix}/{name}.legend.pdf')
-
-
 
 
 if plot_type == 'DimPlot':

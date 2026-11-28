@@ -1,8 +1,8 @@
 #### 40+57抗体TLS内外bin比例 ====
 PROJECT_ROOT <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 data_dir <- file.path(PROJECT_ROOT, "data")
-source("Code/Extended_Analyses/utils_io.R")
-source("Code/Extended_Analyses/utils_plot.R")
+source("Code/utils_io.R")
+source("Code/utils_plot.R")
 input_dir <- file.path(data_dir, "hzy")
 processed_dir <- file.path(dirs$processed, "hzy")
 table_dir <- file.path(dirs$tables, "hzy")
@@ -211,4 +211,3 @@ dir.create(dirname(glue(file.path(figure_dir, "antibody_TLS/35Ab_IFI30反应性�
 
 save_plot(bcr_pie, glue(file.path(figure_dir, "antibody_TLS/35Ab_IFI30反应性抗体")), height = 5, 
     width = 4, if_pdf = T)
-

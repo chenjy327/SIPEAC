@@ -1,8 +1,8 @@
 #### ssDNA直接配对对照scRNA参考 ====
 PROJECT_ROOT <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 data_dir <- file.path(PROJECT_ROOT, "data")
-source("Code/Extended_Analyses/utils_io.R")
-source("Code/Extended_Analyses/utils_plot.R")
+source("Code/utils_io.R")
+source("Code/utils_plot.R")
 input_dir <- file.path(data_dir, "hzy")
 processed_dir <- file.path(dirs$processed, "hzy")
 table_dir <- file.path(dirs$tables, "hzy", "ssDNA")
@@ -95,4 +95,3 @@ dir.create(dirname(file.path(table_dir, glue("acc_eff_ssDNA_vs_scRNA_gold_bin.cs
 write.csv(results_ssdna, file.path(table_dir, glue("acc_eff_ssDNA_vs_scRNA_gold_bin.csv")), row.names = FALSE)
 
 print(results_ssdna)
-

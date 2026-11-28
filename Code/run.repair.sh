@@ -10,7 +10,6 @@ for bin_size in "${bin_sizes[@]}"; do
 
         pth="~/input_repair/bin${bin_size}/${sample_name}_mat.tsv"
 
-        # 检查文件是否存在，如果不存在则跳过
         if [ ! -f "$pth" ]; then
             echo "文件 $pth 不存在，跳过"
             continue

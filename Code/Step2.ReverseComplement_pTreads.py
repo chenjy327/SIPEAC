@@ -16,12 +16,8 @@ raw_bam =  f'{root_dir}/Step1.CCS/{sample}.ccs.bam'
 os.chdir(root_dir)
 
 
-#sample="3373B_1"
-#root_dir=f'/data02/chenjy/pacbio_result/{sample}'
-#raw_bam = f'{root_dir}/Step1.CCS/{sample}.ccs.bam'
 os.chdir(root_dir)
 
-# parse cutadapt result 1
 dic = {}
 f = open(root_dir + '/Step3.ConstantSeq.Detection/info.txt')
 for line in f.readlines():
@@ -57,4 +53,3 @@ for read in raw_bf:
 
 raw_bf.close()
 new_bf.close()
-

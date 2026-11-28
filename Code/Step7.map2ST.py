@@ -12,7 +12,6 @@ from Bio.Seq import Seq
 merge_name = "4327B"
 sample_list = "4327B"
 barcode_file = f"/data02/chenjy/barcode_bin_info/{merge_name}.txt"
-# nohup /data01/home/chenjy/.conda/envs/pacbio/bin/python /data02/chenjy/Step7.245.4327B.py > /data02/chenjy/log/4327B.step7.log 2>&1 &
 
 sample_list = sample_list.split(',')
 
@@ -52,7 +51,6 @@ df_st = pd.read_csv(barcode_file, index_col=0, sep='\t', header=None)
 st_barcode = set(df_st.index)
 
 
-## merge fasta file
 def check_mkdir(dir):
     if not os.path.exists(dir):
         os.makedirs(dir)

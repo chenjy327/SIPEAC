@@ -52,17 +52,12 @@ for line in f_pr1.readlines():
 f_pr1.close()
 
 
-# [(1115, 1130), (1171, 1191), (17, 37)]
 # 第一组代表固定序列位置，第二组代表pr1 reverse的位置，第三组代表pr1的位置
 # umi位置在固定序列前10个碱基
 # barcode位置在固定序列后25个碱基
 # transcript 序列在pr1到umi 
 
-# 生成新的bam
 dic_barcode = {}
-
-# In [15]: dic['m64198e_220118_141015/67/ccs']
-# Out[15]: [(1115, 1130), (1171, 1191), (1171, 1191)]
 
 
 raw_bam = f'{root_dir}/Step3.ConstantSeq.Detection/{sample}.pA.bam'
@@ -110,5 +105,3 @@ for read in raw_bf:
 
 raw_bf.close()
 new_bf.close()
-
-

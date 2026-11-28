@@ -19,10 +19,8 @@ chain_share <- changeo_out[changeo_out$type_shared_main == "Shared",]
 chain_share_h <- chain_share[chain_share$locus == "IGH",]
 chain_share_h_st <- chain_share_h[chain_share_h$type == "Spatial",]
 select_sample <- chain_share_h_st$sample %>% unique()
-# binsize_list <- c(20, 50, 110)
 binsize_list <- c(20, 50, 110)
 thre_list <- read.table("~/threshold_0/threshold.txt", header = F)
-# thre_list <- thre_list$V1
 thre_list <- c(1)
 share_sample <- c()
 
@@ -53,7 +51,6 @@ for(cur_sample in select_sample){
     cur_result <- dplyr::left_join(cur_result, bin25_mol[, c("binid", "sequence_id")])
     cur_result$clone_name <- paste(cur_result$locus, cur_result$clone_id, sep = "_")
     cur_result_st <- cur_result[!is.na(cur_result$binid),]
-    # nrow(cur_result)
     nrow(cur_result[!is.na(cur_result$binid),])
     dir.create(glue("~/version5/input_allelic/bin{bin_size}"), recursive = T)
     save_table(cur_result, glue("~/version5/input_allelic/bin{bin_size}/{cur_sample}_info"))
@@ -112,9 +109,8 @@ for(cur_sample in select_sample){
     dir.create(glue("~/version5/grouth_truth/bin{bin_size}"), recursive = T)
     write.table(df_gt2, glue("~/version5/grouth_truth/bin{bin_size}/{cur_sample}.tsv"), sep = "\t",
                 quote = F, col.names = T, row.names = T)
-    
-    
-    
+
+
     cur_result <- read.table(glue("~/version5/input_allelic/bin{bin_size}/{cur_sample}_info.txt"), sep = '\t', header = TRUE)
     cur_result$clone_id <- as.character(cur_result$clone_id)
     cur_result$clone_name <- paste(cur_result$locus, cur_result$clone_id, sep = '_')
@@ -155,7 +151,6 @@ for(cur_sample in select_sample){
     
     test_mat <- read.table(glue("~/version5/grouth_truth/bin{bin_size}/{cur_sample}.tsv"), sep = "\t", header = TRUE, row.names = 1)
     test_mat <- test_mat[test_mat$Hclone %in% input_spatial$clone_name,]
-    # test_mat$Lclone_t <- test_mat$Lclone
     test_mat <- dplyr::left_join(test_mat, df_clone_num, by = c("Hclone" = "clone_name"))
     test_mat <- test_mat %>% dplyr::arrange(desc(bin_num))
     L_clone_t <- c()
@@ -182,10 +177,8 @@ for(cur_sample in select_sample){
 ### SIPEAC ====
 sample_list <- read.table("~/sc_st_share_sample1.txt", header = T)
 sample_list <- sample_list$sample_name
-# sample_list <- c("4266B", "4309B", "B4307", "B4266")
 thre_list <- read.table("~/threshold_0/threshold.txt", header = F)
 thre_list <- thre_list$V1
-# thre_list <- c(1)
 binsize_list <- c(20, 50, 110)
 pred_all <- list()
 root_dir <- "~/final_version/"
@@ -219,7 +212,6 @@ for(cur_sample in sample_list){
     }
     dir.create(glue("~/final_version/bin{bin_size}/", recursive = T))
     
-    # dir.create(glue("~/allelic_result/bin{bin_size}/"), recursive = T)
     input <- read.table(glue("~/input_allelic/bin{bin_size}/{cur_sample}_info.txt"), sep = '\t', header = TRUE)
     input$clone_id <- as.character(input$clone_id)
     input$clone_name <- paste(input$locus, input$clone_id, sep = '_')
@@ -495,17 +487,11 @@ for(cur_sample in sample_list){
         sub_pair <- cur_output_pair_2[cur_output_pair_2$Hclone == h,]
         sub_max <- sub_pair[sub_pair$pc_dot_s == max(sub_pair$pc_dot_s),]
         if(nrow(sub_max) == 1){
-          # exclued_l <- c(exclued_l, l)
           
           save_pair <- c(save_pair, sub_max$pair_name)
           next
         }
         
-        # if(all(sub_pair_max$pair_count == 1)){
-        #   sub_pair_max <- sub_pair_max[sub_pair_max$score == max(sub_pair$score),]
-        #   save_pair <- c(save_pair, sub_pair_max$pair_name)
-        #   
-        # }
         
       }
       if(length(save_pair) == 0){
@@ -518,10 +504,8 @@ for(cur_sample in sample_list){
       print(glue("dim pair  = {dim(cur_output_pair_3)[1]}"))
       output_pair_test <- cur_output_pair_3[cur_output_pair_3$Hclone %in% test_mat$Hclone,]
       print(glue("dim output_pair_test = {dim(output_pair_test)[1]}"))
-      # [1] 29
       acc = sum(output_pair_test$pair_name %in% test_mat$pair_name)/nrow(output_pair_test)
       print(glue("acc = {acc}"))
-      # [1] 0.8787879
       output_pair_list[[n_loop]] <- cur_output_pair_3
       
       exclued_h <- c(exclued_h, cur_output_pair_3$Hclone)
@@ -538,7 +522,6 @@ for(cur_sample in sample_list){
       dplyr::mutate(pair_count_expand = pair_count_expand * pair_count) %>%
       dplyr::group_by(Hclone) %>%
       dplyr::filter(pair_count_expand == max(pair_count_expand)) %>% as.data.frame()
-    # x1 <- dplyr::bind_rows( output_pair_list[1:5])
     
     write.table(output_pair_final, glue("~/final_version/bin{bin_size}/{cur_sample}_final_e100.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
     
@@ -580,9 +563,8 @@ for(cur_sample in sample_list){
       
       pred_all[[glue("{cur_sample}_bin{bin_size}_{cur_thre}")]] <- pred_s
     }
-    
-    
-    
+
+
   }}
 df_pred_all <- bind_rows(pred_all) %>% dplyr::arrange(desc(n_test))
 write.table(df_pred_all%>% dplyr::arrange(desc(n_test)),
@@ -618,7 +600,6 @@ for (i in 1:nrow(allelic_summary)) {
 
 allelic_summary <- allelic_summary[!is.na(allelic_summary$repair_accuracy) & !is.na(allelic_summary$acc), ]
 allelic_summary <- dplyr::arrange(allelic_summary, bin_size, threshold, cur_sample)
-# allelic_summary <- allelic_summary[!allelic_summary$cur_sample %in% c("4266B", "4309B", "B4266", "B4309"),]
 new_id <- fread("~/newid.csv")
 allelic_summary <- dplyr::left_join(allelic_summary, new_id, by = c("cur_sample" = "rawID"))
 write.csv(allelic_summary, glue('~/final_version/compare.csv'), quote = FALSE)
@@ -659,7 +640,6 @@ dplyr::group_by(subset_df, method) %>% dplyr::summarise(mean = mean(value))
 
 #### Figure 2F ====
 
-# Line Plot for Accuracies across Thresholds
 plot_df <- combined_df[combined_df$bin_size %in% c(20, 50, 110), ]
 
 p_line <- ggline(plot_df, x = "threshold", y = "value", color = "method",
@@ -679,7 +659,6 @@ for (bin in c(20, 50, 110)) {
   print(summary(aov(value ~ method, data = df_bin)))
 }
 
-# Individual Line Plots by Bin Size
 for (bin in unique(comparison_data$bin_size)) {
   p_bin <- ggline(combined_df[combined_df$bin_size == bin, ], "threshold", "value", color = "method",
                   add = c("mean_se"), palette = c(allelic="#B03060", repair="#0B7FAB"), facet.by = "bin_size") +
@@ -747,8 +726,6 @@ sci_clone_2 <- subset(sci_clone_2, (Heavy != 0 ) & (Light != 0)) %>%
 
 saveRDS(sci_clone_1, "~/sci_summary_1.rds")
 saveRDS(sci_clone_2, "~/sci_summary_2.rds")
-
-
 
 
 pacbio_merge <- readRDS("~/45sample_bcr0619.rds")
@@ -849,7 +826,6 @@ clone_bin_summary_2_L %>% dplyr::group_by(Bin_size) %>% dplyr::summarise(mean = 
 
 p <- ggbarplot(clone_bin_summary_2_H,
                x = "Bin_size", y = "value", color = "black",
-               # palette = c(Our="#B03060", Repair="#0B7FAB"), 
                add = c("mean_se", "jitter"),
                size = 0.5)+ 
   theme(    plot.title = element_text(size = 20, color = "black", face = "bold", hjust = 0.5),
@@ -926,8 +902,6 @@ obj_new@meta.data$mab_name <- ifelse(obj_new@meta.data$mab_name == "other", obj_
 print(unique(obj_new@meta.data$mab_name))
 print(unique(obj_new@meta.data$Bin_Region))
 
-# obj_new@meta.data$mab_name <- ifelse(obj_new@meta.data$mab_name %in% c("Tumor","Invasive_zone"), "Tumor", obj_new@meta.data$mab_name)
-# obj_new$TLS2 <- obj_new$TLS
 obj_new$TLS <- obj_new$Bin_Region
 obj_new$TLS[obj_new$TLS != "Invasive_zone"] <- "_NA"
 SpatialDimPython(obj = obj_new,
@@ -948,7 +922,6 @@ obj_new@meta.data$mab_name <- as.character(obj_new@meta.data$mab_name)
 obj_new@meta.data$mab_name <- ifelse(is.na(obj_new@meta.data$mab_name), "other", obj_new@meta.data$mab_name)
 obj_new@meta.data$mab_name <- ifelse(obj_new@meta.data$TLS != "STRH05B_NA" & obj_new@meta.data$mab_name == "other", "TLS", obj_new@meta.data$mab_name)
 obj_new@meta.data$mab_name <- ifelse(obj_new@meta.data$mab_name == "other", obj_new@meta.data$Bin_Region, obj_new@meta.data$mab_name)
-# obj_new@meta.data$mab_name <- ifelse(obj_new@meta.data$mab_name %in% c("Tumor","Invasive_zone"), "Tumor", obj_new@meta.data$mab_name)
 
 obj_new$TLS <- obj_new$Bin_Region
 obj_new$TLS[obj_new$TLS != "Invasive_zone"] <- "_NA"
@@ -980,8 +953,6 @@ SpatialDimPython(obj = obj_new,
                  plot_order = c(pair1$IGH, pair1$IGL, paste(pair1$IGH, pair1$IGL, sep = "_"), "TLS", "Tumor", "Invasive_zone","Paratumor"),
                  tmp_color = c("#C03724","#669BBC", "#3A8339","#9CCCE8","#E5E7E6","#F3E1B9","#F5F4EA"),
                  name = glue("{cur_sample}_pair1_IGHL"))
-
-
 
 
 #### Figure E3 H 2907T ====
@@ -1020,7 +991,6 @@ IGL_bin <- all_bcr_tmp$Bin50[all_bcr_tmp$mab_name == pair1$IGL]
 IGHL_bin <- intersect(IGH_bin, IGL_bin)
 
 
-
 ## 重链
 obj_new <- obj
 obj_new@meta.data$mab_name <- NULL
@@ -1061,7 +1031,6 @@ obj_new$TLS <- obj_new$Bin_Region
 obj_new$TLS[obj_new$TLS != "Invasive_zone"] <- "_NA"
 SpatialDimPython(obj = obj_new,
                  prefix = glue("{outdir}"),
-                 # prefix = glue("/Volumes/CLS/mess/三代投稿/Fig/Fig5/spatial_cloneid/{cur_sample}"),
                  plot_item = "mab_name",
                  plot_order = c(pair1$IGL,"TLS", "Tumor", "Invasive_zone","Paratumor"),
                  tmp_color = c("#669BBC", "#9CCCE8","#E5E7E6","#F3E1B9","#F5F4EA"),
@@ -1084,14 +1053,10 @@ obj_new$TLS <- obj_new$Bin_Region
 obj_new$TLS[obj_new$TLS != "Invasive_zone"] <- "_NA"
 SpatialDimPython(obj = obj_new,
                  prefix = glue("{outdir}"),
-                 # prefix = glue("/Volumes/CLS/mess/三代投稿/Fig/Fig5/spatial_cloneid/{cur_sample}"),
                  plot_item = "mab_name",
                  plot_order = c(pair1$IGH, pair1$IGL, paste(pair1$IGH, pair1$IGL, sep = "_"), "TLS", "Tumor", "Invasive_zone","Paratumor"),
                  tmp_color = c("#C03724","#669BBC", "#3A8339","#9CCCE8","#E5E7E6","#F3E1B9","#F5F4EA"),
                  name = glue("{cur_sample}_pair1_IGHL"))
-
-
-
 
 
 ####  Figure E3 H RH05B  ====
@@ -1129,8 +1094,6 @@ IGL_bin <- all_bcr_tmp$Bin50[all_bcr_tmp$mab_name == pair1$IGL]
 IGHL_bin <- intersect(IGH_bin, IGL_bin)
 
 
-
-
 ## 重链
 obj_new <- obj
 obj_new@meta.data$mab_name <- NULL
@@ -1166,13 +1129,11 @@ obj_new@meta.data$mab_name <- as.character(obj_new@meta.data$mab_name)
 obj_new@meta.data$mab_name <- ifelse(is.na(obj_new@meta.data$mab_name), "other", obj_new@meta.data$mab_name)
 obj_new@meta.data$mab_name <- ifelse(obj_new@meta.data$TLS != "STRH05B_NA" & obj_new@meta.data$mab_name == "other", "TLS", obj_new@meta.data$mab_name)
 obj_new@meta.data$mab_name <- ifelse(obj_new@meta.data$mab_name == "other", obj_new@meta.data$Bin_Region, obj_new@meta.data$mab_name)
-# obj_new@meta.data$mab_name <- ifelse(obj_new@meta.data$mab_name %in% c("Tumor","Invasive_zone"), "Tumor", obj_new@meta.data$mab_name)
 
 obj_new$TLS <- obj_new$Bin_Region
 obj_new$TLS[obj_new$TLS != "Invasive_zone"] <- "_NA"
 SpatialDimPython(obj = obj_new,
                  prefix = glue("{outdir}"),
-                 # prefix = glue("/Volumes/CLS/mess/三代投稿/Fig/Fig5/spatial_cloneid/{cur_sample}"),
                  plot_item = "mab_name",
                  plot_order = c(pair1$IGL,"TLS", "Tumor", "Invasive_zone","Paratumor"),
                  tmp_color = c("#669BBC", "#9CCCE8","#E5E7E6","#F3E1B9","#F5F4EA"),
@@ -1195,7 +1156,6 @@ obj_new$TLS <- obj_new$Bin_Region
 obj_new$TLS[obj_new$TLS != "Invasive_zone"] <- "_NA"
 SpatialDimPython(obj = obj_new,
                  prefix = glue("{outdir}"),
-                 # prefix = glue("/Volumes/CLS/mess/三代投稿/Fig/Fig5/spatial_cloneid/{cur_sample}"),
                  plot_item = "mab_name",
                  plot_order = c(pair1$IGH, pair1$IGL, paste(pair1$IGH, pair1$IGL, sep = "_"), "TLS", "Tumor", "Invasive_zone","Paratumor"),
                  tmp_color = c("#C03724","#669BBC", "#3A8339","#9CCCE8","#E5E7E6","#F3E1B9","#F5F4EA"),
@@ -1208,35 +1168,29 @@ library(dplyr)
 library(ggpubr)
 library(glue)
 
-# 1. 读取原始数据
 data_raw <- read.csv('~/final_version/compare.csv')
 
-# 2. 创建唯一实验组标识符（样本_阈值）
 data_raw$sample_id <- paste(data_raw$cur_sample, data_raw$threshold, sep = "_")
 
-# 3. 按阈值和eff排序；去除缺失acc值的数据
 data_clean <- data_raw %>%
   arrange(threshold, eff) %>%
   filter(!is.na(acc))
 
-# 4. 构建实验组数据（不同bin_size下的eff值）
 exp_data <- data_clean %>%
   mutate(
     value = eff,
     group = paste0("Bin", bin_size)
   )
 
-# 5. 构建“修复”组（对照组），value 设为常数 1
+# Repair efficiency is fixed at 1 in this reference comparison.
 repair_data <- data_clean %>%
   mutate(
     value = 1,
     group = "repair"
   )
 
-# 6. 合并数据
 combined_data <- bind_rows(exp_data, repair_data)
 
-# 7. 仅保留指定bin_size的数据
 bin_list <- c(20, 50, 110)
 combined_data <- combined_data %>%
   filter(bin_size %in% bin_list | group == "repair") %>%
@@ -1245,7 +1199,6 @@ combined_data <- combined_data %>%
     threshold = as.character(threshold)
   )
 
-# 8. 绘图：按group显示eff值随threshold的变化
 p <- ggline(
   combined_data, 
   x = "threshold", 
@@ -1260,9 +1213,7 @@ p <- ggline(
   )
 )
 
-# 9. 保存图像为 PNG 和 PDF
 output_path <- "~/eff_line_2"
-# save_plot(p, glue("{output_path}"), width = 4, height = 4, if_png = TRUE)
 save_plot(p, glue("{output_path}"), width = 4, height = 4, if_pdf = TRUE)
 
 
@@ -1272,7 +1223,7 @@ font_import() # 只需第一次运行
 loadfonts()
 
 # 设置字体
-par(family = "Arial Unicode MS")  # 或其他支持μ的字体
+par(family = "Arial Unicode MS")
 
 comparison_data <- read.csv(glue('~/final_version/compare.csv'))
 
@@ -1344,7 +1295,6 @@ df_p$cur_sample[df_p$cur_sample == "B4266"] <- "4266B"
 df_p$cur_sample[df_p$cur_sample == "B4309"] <- "4309B"
 
 df_p$bin_size <- factor(df_p$bin_size, levels = c("20", "50", "110","110-10x"))
-# df_p$group <- paste(df_p$cur_sample, df_p$group, sep = "_")
 p <- ggline(df_p, "bin_size", "acc_mean", color = "group",
             palette = c(allelic="#B03060", repair="#0B7FAB")) +
   labs(x = "", y = "accuracy")  +
@@ -1362,7 +1312,6 @@ aov.manu <- aov(value ~ group, data=df[df$bin_size == 50,])
 summary(aov.manu)
 aov.manu <- aov(value ~ group, data=df[df$bin_size == 110,])
 summary(aov.manu)
-
 
 
 #### Figure E3 L p1====
@@ -1440,8 +1389,6 @@ p <- ggline(compare_df_2[compare_df_2$group %in% c("acc"),], "threshold", "value
   theme(    plot.title = element_text(size = 20, color = "black", face = "bold",hjust = 0.5))
 save_plot(p, glue("~/p1_accline"), 
           width = 4, height = 4,if_pdf = T)
-
-
 
 
 ### Figure E3 L p2====
@@ -1630,7 +1577,6 @@ for(current_sample in comparison_data$cur_sample %>% unique()){
     for(current_clone_size in s_df_1$clone_size %>% unique()){
       test_out <- fread(glue("~/final_version/bin{current_bin_size}/{current_sample}_test_e100.tsv"))
       sub_out <- test_out[test_out$bin_num >= current_clone_size, ]
-      # n_Shared <- comparison_data$n_Shared[comparison_data$cur_sample ==current_sample][1]
       n_Shared_Allelic_Predict <- nrow(sub_out)
       n_True <- sum(sub_out$pair_name %in% grount_truth$pair_name)
       n_Error <- sum(!sub_out$pair_name %in% grount_truth$pair_name)
@@ -1678,5 +1624,3 @@ df_summary <- df_summary[, c("newID", "clone_size", "bin_size", "umi_group", "al
 library(openxlsx)
 write.xlsx(df_summary, 
            file = "~/31_sample.xlsx")
-
-

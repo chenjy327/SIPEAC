@@ -7,7 +7,6 @@ library(dplyr)
 library(stringr)
 
 
-
 #### get tree ====
 
 ## 抗体mapping 45个样本  ====
@@ -18,7 +17,6 @@ pacbio_sc_info <- fread("~/Pacbio_SingleCell_43.csv")
 sample_45[!sample_45 %in% pacbio_sc_info$SampleID]
 pacbio_sc_info$SampleID[!pacbio_sc_info$SampleID %in% sample_45]
 
-# pacbio_merge <- dplyr::bind_rows(pacbio_merge)
 out_dir <- "~/raw_fa"
 unlink(glue('{out_dir}/merge.fa'))
 all_seq_id <- c()
@@ -85,10 +83,8 @@ for(cur_smrt_sample in sample_45){
       next
     }
     all_seq_id <- c(all_seq_id, seq_id)
-    
-    
-    
-    
+
+
     if(identical(info$contig_id, fa_file[contig_name_idx,1])){
       lapply(names(seq), function(x){
         write.table(
@@ -118,24 +114,18 @@ for(cur_smrt_sample in sample_45){
     }
     seq_info_merge[[paste("SC",subname, sep = "_")]] <- info[, c("id", "sample", "type")]
   }
-  
-  # seq_info_bind <- dplyr::bind_rows(seq_info)
-  # save_table(seq_info_bind, glue("{out_dir}/{cur_smrt_sample}_info"))
-  
-  # seq_info_merge[[cur_smrt_sample]] <- seq_info_bind
-  
-  
+
+
 }
 seq_info_merge <- dplyr::bind_rows(seq_info_merge)
 save_table(seq_info_merge, glue("~/tls_spatial_tree/merge_info"))
 
-# sh ~/run_changeo_new.sh RH05 ~/raw_fa/RH05.fa ~/changeo  ~/blastn
+# Annotate the exported clone sequences with Change-O before loading the results.
 
 pacbio_merge <-  readRDS("~/45sample_bcr0626.rds")
 sample_45 <-  pacbio_merge$sample %>% unique()
 write.table(data.frame(x = sample_45), "~/sample_45.txt",col.names = F,
             row.names = F, quote = F, sep = "\t")
-# changeo_merge <- dplyr::bind_rows(changeo_merge)
 changeo_merge <- list()
 bcr_smrt_merge <- readRDS("~/45sample_bcr0626.rds")
 
@@ -184,10 +174,6 @@ ab_info$no <- 1:nrow(ab_info)
 
 ab_info$id[ab_info$ifi30 == "y"] <-  paste("Ig_", ab_info$no[ab_info$ifi30 == "y"], sep = "")
 ab_info$id[ab_info$tp53 == "y"] <-  paste("Ig_", ab_info$no[ab_info$tp53 == "y"], sep = "")
-# ab_info$id <- paste("Ig_", ab_info$id, sep = "")
-# test <- changeo_merge[changeo_merge$sequence_id %in% ab_info$sequence_id,]
-# table(test$sequence_id)
-# nrow(test)
 ab_ifi30_seq <- ab_info$sequence_id[ab_info$ifi30 == "y"]
 ab_ifi30_clone <- changeo_merge[changeo_merge$sequence_id %in% ab_ifi30_seq,]
 ab_ifi30_clone <- ab_ifi30_clone[ab_ifi30_clone$share_label_clone == "Shared",]
@@ -209,8 +195,6 @@ ab_merge_clone <- dplyr::left_join(ab_merge_clone, ab_info[, c("sequence_id",
                                                                "ifi30", "tp53", "no",
                                                                "id")])
 ab_merge_cloneid <- ab_merge_clone$clone_id %>% unique()
-# saveRDS(ab_merge_clone, "~/ab_merge_clone.rds")
-# save_table(ab_merge_clone, "~/ab_merge_clone", if_csv = F)
 
 
 ab_merge_clonefam_id <- changeo_merge[changeo_merge$clone_id %in% ab_merge_cloneid,]$clone_family_07 %>% unique()
@@ -223,12 +207,9 @@ ab_merge_clone %>%
   summarise(clone_subid = paste(sort(unique(id)), collapse = ",")) -> ab_merge_clone_subid
 
 ab_merge_clonefam <- dplyr::left_join(ab_merge_clonefam, ab_merge_clone_subid)
-# ab_merge_clonefam$p_cloneid <- paste(ab_merge_clonefam$patient, ab_merge_clonefam$clone_id, sep = "_")
 ab_merge_clonefam$clone_subid[is.na(ab_merge_clonefam$clone_subid)] <- ab_merge_clonefam$clone_id[is.na(ab_merge_clonefam$clone_subid)]
 ab_merge_clonefam$isotype_group <- substr(ab_merge_clonefam$isotype, 1, 4)
 
-# saveRDS(hbcab_map_clonefam, "~/talent/hbcab_map_clonefam.rds")
-# hbcab_map_clonefam <- readRDS("~/talent/hbcab_map_clonefam.rds")
 ab_merge_clonefam <- dplyr::left_join(ab_merge_clonefam, bcr_smrt_merge[, c("sequence_id",
                                                                             "SpotLight_Anno", "TLS_maturity",
                                                                             "TLS_raw", "CellSubType")])
@@ -236,16 +217,12 @@ ab_merge_clonefam$TLS_maturity[is.na(ab_merge_clonefam$TLS_maturity)] <- ab_merg
 ab_merge_clonefam$SpotLight_Anno[is.na(ab_merge_clonefam$SpotLight_Anno)] <- ab_merge_clonefam$type[is.na(ab_merge_clonefam$SpotLight_Anno)]
 ab_merge_clonefam$TLS_raw[is.na(ab_merge_clonefam$TLS_raw)] <- ab_merge_clonefam$type[is.na(ab_merge_clonefam$TLS_raw)]
 
-# saveRDS(ab_merge_clonefam, "~/talent/ab_merge_clonefam.rds")
-# ab_merge_clonefam <- readRDS("~/talent/ab_merge_clone_v2.rds")
 ab_merge_clonefam <- dplyr::left_join(ab_merge_clonefam, bcr_smrt_merge[, c("sequence_id",
                                                                             "Bin50", "Bin20")])
-# ab_merge_clonefam$Bin50[is.na(ab_merge_clonefam$Bin50)] <- ab_merge_clonefam$type[is.na(ab_merge_clonefam$Bin50)]
 saveRDS(ab_merge_clonefam, "~/ab_merge_clonefam_v2.rds")
 
 
-
-#### Figure 3A 2931T ####
+#### Fig. 3f, Pt12T ####
 library(readxl)
 
 talent_result <- readRDS("~/ab_merge_clonefam_45_v2.rds")
@@ -259,12 +236,6 @@ cur_sample <- "2931T"
 all_clone <- talent_result$clone_subid[grepl("Ig", talent_result$id)] %>% unique()
 summary <- list()
 cell_summary <- list()
-# for (x in all_clone) {
-#   tmp_bcr_cloneid <- subset(talent_result, talent_result$clone_subid == x)
-#   mab_name <- tmp_bcr_cloneid$mab_name[grepl("Ig", unique(tmp_bcr_cloneid$mab_name))]
-#   mab_name <- paste(mab_name, collapse = ",")
-#   talent_result$mab_name[talent_result$clone_subid == x] <- mab_name
-# }
 
 t1 = talent_result[!is.na(Bin50)]
 tmp_bcr_cloneid <- t1[grepl("Ig", t1$clone_subid),]
@@ -293,7 +264,6 @@ tmp_bcr_cloneid <- table(tmp_bcr_cloneid$Bin50, tmp_bcr_cloneid$clone_subid) %>%
 colnames(tmp_bcr_cloneid) <- c("BinID", "mab_name", "clone")
 tmp_bcr_cloneid <- tmp_bcr_cloneid[tmp_bcr_cloneid$clone != 0,]
 tmp_bcr_cloneid <- dplyr::distinct(tmp_bcr_cloneid, BinID, .keep_all = T)
-# tmp_bcr_cloneid$BinID <- paste0(cur_sample, "_", tmp_bcr_cloneid$BinID)
 
 obj@meta.data <- dplyr::left_join(obj@meta.data, tmp_bcr_cloneid, by = "BinID") %>%
   column_to_rownames(var="BinID")
@@ -304,12 +274,7 @@ obj@meta.data$mab_name <- ifelse(obj@meta.data$TLS != "STRH05B_NA" & obj@meta.da
 obj@meta.data$mab_name <- ifelse(obj@meta.data$mab_name == "other", obj@meta.data$Bin_Region, obj@meta.data$mab_name)
 obj@meta.data$mab_name <- ifelse(obj@meta.data$mab_name %in% c("Tumor","Invasive_zone"), "Tumor", obj@meta.data$mab_name)
 
-# obj@meta.data$mab_name[obj@meta.data$mab_name %in% c("Ig_10", "Ig_14", "Ig_23", "Ig_30", "Ig_43", "Ig_5", "Ig_55", "Ig_67")] <- "anti-IFI30_antibody"
-# obj@meta.data$mab_name[obj@meta.data$mab_name %in% c("Ig_38","Ig_39","Ig_49","Ig_58","Ig_88")] <- "anti-TP53_antibody"
 
-# mab_color <- c("#E13B43", "#369945", "#1979A3", "#663D8F",  "#E0507D", "#EA7B25", "#40BCE4", "#EFA7B9", "#DB896C")
-# mab_color <-  c("#33a02c")
-# mab_color <-  c("#EE3743")
 mab_color <-  c("#EE3743", "#33a02c", "#0B7FAB", "#6a3d9a", "#ff7f00",  "#F6A9BD", "#fdbf6f", "#c51b7d",  
                 "#6F6C9E", "#01665e", "#a6cee3", "#b2df8a", "#ffff99", "#bf812d",  "#999999", "#BB7DB2", "#824615", "#ffff33", "#86DBD4",
                 "#BFE2E3","#A1CFFA","#78BDAD","#D45651","#397A7F","#F0918E","#EEE8DA","#1F5392","#A0BFAF",
@@ -317,21 +282,11 @@ mab_color <-  c("#EE3743", "#33a02c", "#0B7FAB", "#6a3d9a", "#ff7f00",  "#F6A9BD
                 '#CCCCCC','#B5B5B5','#A092C3','#DDA0DD','#03A4C6','#7AC5CD','#A3D9ED','#00E5EE','#F9EBDA','#F5DEB3',
                 '#98689E','#E84115','#FFB5C5','#00FF7F','#F9D01C','#B03060','#00ABDC','#D2691E','#03A464','#FF7F00',
                 '#8968CD','#1C5B75')
-# SpatialDimPython(obj = obj,
-#                  prefix = glue("{outdir}"),
-#                  plot_item = "mab_name",
-#                  plot_order = c("mAb41", "mAb42", "mAb32,mAb40", "mAb43", "mAb34",  "mAb35",  
-#                                 "mAb36",  "mAb39", "mAb33",      
-#                                  "TLS","Tumor","Paratumor"),
-# tmp_color = c(mab_color,"#9CCCE8", "#eaeaea","#EAD2DF"),
-#                  name = glue("merge_bin20"))
 obj$BinID = obj$bin_id
 table(obj$mab_name)
 unique(obj$mab_name)
 
 ## 外扩一圈
-# df2 <- obj@meta.data[obj@meta.data$mab_name == "anti-TP53_antibody",]
-# for (i in c("Ig_88", "Ig_58", "Ig_39", "Ig_49", "Ig_38")){
 for (i in c("Ig_5", "Ig_10", "Ig_14", "Ig_23", "Ig_30", "Ig_43", "Ig_55", "Ig_67")){
   
   df2 <- obj@meta.data[obj@meta.data$mab_name %in% i,]
@@ -361,7 +316,6 @@ for (i in c("Ig_5", "Ig_10", "Ig_14", "Ig_23", "Ig_30", "Ig_43", "Ig_55", "Ig_67
 }
 
 
-# cur_sample <- "RH05B"
 rownames(obj@meta.data) <- obj$bin_id
 
 
@@ -376,8 +330,7 @@ SpatialDimPython(obj = obj,
                  name = glue("{cur_sample}_cloneid_bin50"))
 
 
-
-#### Figure 3A 2837B ####
+#### Fig. 3f, Pt04B ####
 library(readxl)
 
 talent_result <- readRDS("~/ab_merge_clonefam_45_v2.rds")
@@ -391,12 +344,6 @@ cur_sample <- "2837B"
 all_clone <- talent_result$clone_subid[grepl("Ig", talent_result$id)] %>% unique()
 summary <- list()
 cell_summary <- list()
-# for (x in all_clone) {
-#   tmp_bcr_cloneid <- subset(talent_result, talent_result$clone_subid == x)
-#   mab_name <- tmp_bcr_cloneid$mab_name[grepl("Ig", unique(tmp_bcr_cloneid$mab_name))]
-#   mab_name <- paste(mab_name, collapse = ",")
-#   talent_result$mab_name[talent_result$clone_subid == x] <- mab_name
-# }
 
 t1 = talent_result[!is.na(Bin50)]
 tmp_bcr_cloneid <- t1[grepl("Ig", t1$clone_subid),]
@@ -425,7 +372,6 @@ tmp_bcr_cloneid <- table(tmp_bcr_cloneid$Bin50, tmp_bcr_cloneid$clone_subid) %>%
 colnames(tmp_bcr_cloneid) <- c("BinID", "mab_name", "clone")
 tmp_bcr_cloneid <- tmp_bcr_cloneid[tmp_bcr_cloneid$clone != 0,]
 tmp_bcr_cloneid <- dplyr::distinct(tmp_bcr_cloneid, BinID, .keep_all = T)
-# tmp_bcr_cloneid$BinID <- paste0(cur_sample, "_", tmp_bcr_cloneid$BinID)
 
 obj@meta.data <- dplyr::left_join(obj@meta.data, tmp_bcr_cloneid, by = "BinID") %>%
   column_to_rownames(var="BinID")
@@ -436,12 +382,7 @@ obj@meta.data$mab_name <- ifelse(obj@meta.data$TLS != "STRH05B_NA" & obj@meta.da
 obj@meta.data$mab_name <- ifelse(obj@meta.data$mab_name == "other", obj@meta.data$Bin_Region, obj@meta.data$mab_name)
 obj@meta.data$mab_name <- ifelse(obj@meta.data$mab_name %in% c("Tumor","Invasive_zone"), "Tumor", obj@meta.data$mab_name)
 
-# obj@meta.data$mab_name[obj@meta.data$mab_name %in% c("Ig_10", "Ig_14", "Ig_23", "Ig_30", "Ig_43", "Ig_5", "Ig_55", "Ig_67")] <- "anti-IFI30_antibody"
-# obj@meta.data$mab_name[obj@meta.data$mab_name %in% c("Ig_38","Ig_39","Ig_49","Ig_58","Ig_88")] <- "anti-TP53_antibody"
 
-# mab_color <- c("#E13B43", "#369945", "#1979A3", "#663D8F",  "#E0507D", "#EA7B25", "#40BCE4", "#EFA7B9", "#DB896C")
-# mab_color <-  c("#33a02c")
-# mab_color <-  c("#EE3743")
 mab_color <-  c("#EE3743", "#33a02c", "#0B7FAB", "#6a3d9a", "#ff7f00",  "#F6A9BD", "#fdbf6f", "#c51b7d",  
                 "#6F6C9E", "#01665e", "#a6cee3", "#b2df8a", "#ffff99", "#bf812d",  "#999999", "#BB7DB2", "#824615", "#ffff33", "#86DBD4",
                 "#BFE2E3","#A1CFFA","#78BDAD","#D45651","#397A7F","#F0918E","#EEE8DA","#1F5392","#A0BFAF",
@@ -449,22 +390,12 @@ mab_color <-  c("#EE3743", "#33a02c", "#0B7FAB", "#6a3d9a", "#ff7f00",  "#F6A9BD
                 '#CCCCCC','#B5B5B5','#A092C3','#DDA0DD','#03A4C6','#7AC5CD','#A3D9ED','#00E5EE','#F9EBDA','#F5DEB3',
                 '#98689E','#E84115','#FFB5C5','#00FF7F','#F9D01C','#B03060','#00ABDC','#D2691E','#03A464','#FF7F00',
                 '#8968CD','#1C5B75')
-# SpatialDimPython(obj = obj,
-#                  prefix = glue("{outdir}"),
-#                  plot_item = "mab_name",
-#                  plot_order = c("mAb41", "mAb42", "mAb32,mAb40", "mAb43", "mAb34",  "mAb35",  
-#                                 "mAb36",  "mAb39", "mAb33",      
-#                                  "TLS","Tumor","Paratumor"),
-# tmp_color = c(mab_color,"#9CCCE8", "#eaeaea","#EAD2DF"),
-#                  name = glue("merge_bin20"))
 obj$BinID = obj$bin_id
 table(obj$mab_name)
 unique(obj$mab_name)
 
 ## 外扩一圈
-# df2 <- obj@meta.data[obj@meta.data$mab_name == "anti-TP53_antibody",]
 for (i in c("Ig_88", "Ig_58", "Ig_39", "Ig_49", "Ig_38")){
-  # for (i in c("Ig_5", "Ig_10", "Ig_14", "Ig_23", "Ig_30", "Ig_43", "Ig_55", "Ig_67")){
   
   df2 <- obj@meta.data[obj@meta.data$mab_name %in% i,]
   
@@ -507,10 +438,9 @@ SpatialDimPython(obj = obj,
                  name = glue("{cur_sample}_cloneid_bin50"))
 
 
-#### Figure 3C ====
+#### Fig. 3h and ED5g, TLS lineages ====
 bcr_smrt_merge <- readRDS("~/45sample_bcr0626.rds")
 changeo_merge <- readRDS("~/changeo/merge4.rds")
-
 
 
 use_id <- fread("~/use_id.txt")
@@ -522,7 +452,6 @@ for(cur_tls in unique(use_id$tls)){
   ab_result <- readRDS("~/ab_merge_clonefam_v2.rds")
   ab_result$mab_name <- ""
   ab_result$mab_name[grepl("Ig", ab_result$clone_subid)] <- ab_result$clone_subid[grepl("Ig", ab_result$clone_subid)]
-  # ab_result$mab_name[grepl("ifi30", ab_result$clone_subid)] <- "ifi30"
   ab_result$mab_name[grepl(cur_sample, ab_result$clone_subid)] <- "other_ig"
   ab_result <- ab_result[ab_result$mab_name != ""]
   all_clone <- ab_result$clone_id[!grepl("other_ig", ab_result$mab_name)] %>% unique()
@@ -565,7 +494,6 @@ for(cur_tls in unique(use_id$tls)){
     obj@meta.data$CellSubType[is.na(obj@meta.data$CellSubType)] <- "None"
     obj@meta.data$CellSubType[is.na(obj@meta.data$CellSubType)] <- "None"
     
-    # obj@meta.data$bin_id <- obj@meta.data[,1] 
     obj@meta.data$Bin_Region[obj@meta.data$Bin_Region == "Tumor_capsule"] <- "Invasive_zone"
     obj@meta.data$Bin_Region[obj@meta.data$Bin_Region == "Tumor_side_of_Margin_area"] <- "Tumor"
     obj@meta.data$Bin_Region[obj@meta.data$Bin_Region == "Paratumor_side_of_Margin_area"] <- "Paratumor"
@@ -582,9 +510,8 @@ for(cur_tls in unique(use_id$tls)){
     obj@meta.data$TLS_raw[obj@meta.data$TLS_maturity == glue("ST{cur_sample}_NA")] <- glue("ST{cur_sample}_NA")
     obj@meta.data$TLS_maturity[obj@meta.data$TLS_raw == glue("ST{cur_sample}_NA")] <- glue("ST{cur_sample}_NA")
     cur_meta <- obj@meta.data
-    
-    
-    
+
+
     cur_mab <- cur_all_seq_df$c_call[!grepl("G1", cur_all_seq_df$c_call)]%>% unique()
     
     tmp_bcr_cloneid <- cur_changeo
@@ -613,9 +540,7 @@ for(cur_tls in unique(use_id$tls)){
     cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$TLS != glue("ST{cur_sample}_NA") & cur_obj@meta.data$clone == "other", "TLS", cur_obj@meta.data$clone)
     cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$clone == "other", cur_obj@meta.data$Bin_Region, cur_obj@meta.data$clone)
     cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$clone %in% c("Tumor", "Invasive_zone"), "Tumor", cur_obj@meta.data$clone)
-    # b_naive_bin <- cur_obj@meta.data$bin_id[cur_obj@meta.data$TLS_raw == cur_tls& cur_obj@meta.data$celltype == "NaiveB"]
     gcb_bin <- cur_obj@meta.data$bin_id[cur_obj@meta.data$TLS_raw == cur_tls& cur_obj@meta.data$CellSubType == "GCB"]
-    # cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$clone == "TLS" & cur_obj@meta.data$bin_id %in% b_naive_bin, "NaiveB", cur_obj@meta.data$clone)
     cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$clone == "TLS" & cur_obj@meta.data$bin_id %in% gcb_bin, "GCB", cur_obj@meta.data$clone)
     
     cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$clone == "other_ig" & cur_obj@meta.data$bin_id %in% seq_bin, cur_obj@meta.data$label, cur_obj@meta.data$clone)
@@ -641,9 +566,8 @@ for(cur_tls in unique(use_id$tls)){
                      plot_order = c(all_label, cur_mab,"GCB", "TLS","Tumor","Paratumor", "None"),
                      tmp_color = c(label_col, "#3A8339", "black","#00ABDC", "#eaeaea","#EAD2DF", "white"),
                      name = glue("{ID}_spatial_all"))
-    
-    
-    
+
+
     cur_obj <- obj
     
     cur_obj@meta.data <- dplyr::left_join(cur_obj@meta.data, tmp_bcr_cloneid_tab, by = "bin_id")
@@ -651,9 +575,7 @@ for(cur_tls in unique(use_id$tls)){
     cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$TLS != glue("ST{cur_sample}_NA") & cur_obj@meta.data$clone == "other", "TLS", cur_obj@meta.data$clone)
     cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$clone == "other", cur_obj@meta.data$Bin_Region, cur_obj@meta.data$clone)
     cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$clone %in% c("Tumor", "Invasive_zone"), "Tumor", cur_obj@meta.data$clone)
-    # b_naive_bin <- cur_obj@meta.data$bin_id[cur_obj@meta.data$TLS_raw == cur_tls& cur_obj@meta.data$celltype == "NaiveB"]
     gcb_bin <- cur_obj@meta.data$bin_id[cur_obj@meta.data$TLS_raw == cur_tls& cur_obj@meta.data$CellSubType == "GCB"]
-    # cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$clone == "TLS" & cur_obj@meta.data$bin_id %in% b_naive_bin, "NaiveB", cur_obj@meta.data$clone)
     cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$clone == "TLS" & cur_obj@meta.data$bin_id %in% gcb_bin, "GCB", cur_obj@meta.data$clone)
     
     cur_obj@meta.data$clone <- ifelse(cur_obj@meta.data$clone == "other_ig" & cur_obj@meta.data$bin_id %in% seq_bin, cur_obj@meta.data$order, cur_obj@meta.data$clone)
@@ -699,7 +621,6 @@ for(cur_tls in unique(use_id$tls)){
     
     label_col <- rep("#A2C4CF", length(all_label))
     label_col[which(grepl("Ig", all_label))] <- "#3A8339"
-    # c_plot_order <- c(tls_expand@meta.data$label %>% unique(), cur_mab, "GCB",  "TLS", "Tumor")
     
     
     SpatialDimPython(obj = tls_expand,
@@ -715,12 +636,8 @@ for(cur_tls in unique(use_id$tls)){
 }
 
 
-
-
-
-
 ### check tree cell type====
-source("Code/Extended_Analyses/utils_spatial_expand.R")
+source("Code/utils_spatial_expand.R")
 merge_bcr <- readRDS("~/merged_bcr.rds")
 merge_bcr_rh05b <- merge_bcr[merge_bcr$sample == "RH05B",]
 cur_sample <- "RH05B"
@@ -782,8 +699,6 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
 
@@ -804,11 +719,8 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
-
 
 
 ## tree STRH05B_12_1173 ====
@@ -831,8 +743,6 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
 
@@ -853,12 +763,8 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
-
-
 
 
 ## tree STRH05B_9_1072 ====
@@ -881,8 +787,6 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
 
@@ -903,8 +807,6 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
 
@@ -929,8 +831,6 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
 
@@ -951,11 +851,8 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
-
 
 
 cur_seq <- tree_df$sequence_merge[tree_df$order == 5]
@@ -974,8 +871,6 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
 
@@ -1000,8 +895,6 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
 
@@ -1022,11 +915,8 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
-
 
 
 cur_seq <- tree_df$sequence_merge[tree_df$order == 5]
@@ -1045,11 +935,8 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
-
 
 
 ## tree STRH05B_7_1173 ====
@@ -1072,8 +959,6 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
 
@@ -1094,8 +979,5 @@ meta_data_e1 <-   meta_data %>%
     group.by = "tree_label", 
     mode = 2
   )
-# cur_cell_sub_e <- meta_data$CellSubType[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
-# cur_cell_sub_e %>% unique()
 cur_cell_list_e <- meta_data$SpotLight_Anno[meta_data$row %in% meta_data_e1$row & meta_data$col %in% meta_data_e1$col]
 cur_cell_list_e %>% unique()
-

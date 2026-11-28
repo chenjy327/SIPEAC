@@ -85,7 +85,6 @@ SpatialDimPython(obj = obj,
                  name = glue("{cur_sample}_TCRB_dimplot"))
 
 
-
 tcr_merge <- readRDS("~/merged_tcr.rds")
 tmp_tcr <- tcr_merge[tcr_merge$sample == cur_sample, ]
 tmp_tcr$BinID <- gsub(glue("{cur_sample}_"), "", tmp_tcr$BinID)
@@ -112,8 +111,6 @@ SpatialDimPython(obj = obj,
                  plot_order = c("TCR","Tumor"), 
                  tmp_color = c("#C198C4","#E9ECEB"),
                  name = glue("{cur_sample}_TRA_dimplot"))
-
-
 
 
 bcr_merge <- readRDS("~/merged_bcr.rds")
@@ -233,8 +230,6 @@ SpatialDimPython(obj = obj,
                  name = glue("2907B_TRB_v2"))
 
 
-
-
 tcr_merge <- readRDS("~/merged_tcr.rds")
 tmp_tcr <-  tcr_merge[tcr_merge$sample == "2907B",]
 tmp_tcr <- tmp_tcr[tmp_tcr$topChains == "TRA",]
@@ -273,10 +268,6 @@ SpatialDimPython(obj = obj,
                  plot_order = c("TCR","Tumor","Invasive_zone","Paratumor"),
                  tmp_color = c("#C198C4","#E9ECEB","#FFE8BF","#F9F7EE"),
                  name = glue("2907B_TRA_v2"))
-
-
-
-
 
 
 #### Figure E2B ====
@@ -321,17 +312,11 @@ bcr_region_density %>% dplyr::group_by(Bin_Region) %>%
   dplyr::summarise(mean = mean(bcr_density))
 
 
-
-
 p <- ggbarplot(bcr_region_density,
                x = "Bin_Region", y = "bcr_density", color = "Bin_Region",
                palette = c("Tumor" = "#6F5D96", "Invasive_zone" = "#537AAB", "Paratumor" = "#9FB9D0"),
                add = c("mean_se"),
                size = 0.5)+ 
-  # stat_compare_means(comparisons = combn(c("Tumor","Invasive_zone","Paratumor"),
-  #                                        2, simplify = FALSE),
-  #                    method = "wilcox.test", label = "p.format",
-  #                    label.y = c(0.7, 0.8, 0.9)) +
   theme(    plot.title = element_text(size = 20, color = "black", face = "bold", hjust = 0.5),
             axis.text.x = element_text(angle = 45, vjust = 0.5, hjust = 0.5),
             legend.position = "none") +
@@ -355,7 +340,6 @@ for(s in shared_sample_list){
   shared_summarise$shared_info[grepl("Shared", shared_summarise$region_shared_sub)] <- "Shared" 
   shared_summarise$shared_info[grepl("Private", shared_summarise$region_shared_sub)] <- "Private"
   nrow(shared_summarise)
-  # shared_summarise <- shared_summarise[shared_summarise$shared_info != shared_summarise$region,]
   nrow(shared_summarise)
   unique(shared_summarise$shared_info)
   
@@ -380,7 +364,6 @@ for(s in shared_sample_list){
   ) %>% rev())
   
   input$sampleid <- s
-  # input <- input[input$Var2 == "Shared", ]
   
   spatial_count <- shared_summarise[shared_summarise$type != "SingleCell",]
   spatial_count <- table(spatial_count$sampleid, spatial_count$region) %>% as.data.frame()
@@ -469,14 +452,11 @@ tumor_sample <- c("RH05", "2931T_B_FS", "2931T", "RH16", "RH16_A_T", "RH17_T" ,
 border_sample <- c( "2931B")
 
 
-
 pacbio_sc_info <- fread("/Users/mac/Desktop/Rproject/Pacbio/Pacbio_SingleCell_43.csv")
 changeo_out <- readRDS("~/merge4.rds")
 
-#1
 sample_sc <- c("2931T", "2931B","2931P", "2931T_B_FS","LC_2931","LC_2931after")
 sample_sc <- paste(sample_sc, "SingleCell", sep = "_")
-#2
 sample_st <- c("2931T", "2931B","2931P")
 sample_st <- paste(sample_st, "Spatial", sep = "_")
 sub_seq <- changeo_out[changeo_out$sample_new %in% c(sample_sc, sample_st),]
@@ -486,7 +466,6 @@ sub_seq <- sub_seq %>%
     -"sample_shared_sub", -"sample_shared_main", -"type_shared_sub", -"type_shared_main",       
     -"sample_new_shared_sub", -"sample_new_shared_main" , - "seq_count", -"clone_num"
   )
-
 
 
 bcr_merge <- readRDS("~/merged_bcr.rds")
@@ -513,7 +492,6 @@ shared_info <- get_shared_info(sub_seq, source  = "clone_id",target_list =  c("r
 )
 
 
-
 shared_info_h <- shared_info[shared_info$locus == "IGH",]
 saveRDS(shared_info_h, "~/2931_h_anno_v2.rds")
 
@@ -523,7 +501,6 @@ shared_summarise$shared_info <- ""
 shared_summarise$shared_info[grepl("Shared", shared_summarise$region_shared_sub)] <- "Shared" 
 shared_summarise$shared_info[grepl("Private", shared_summarise$region_shared_sub)] <- "Private"
 nrow(shared_summarise)
-# shared_summarise <- shared_summarise[shared_summarise$shared_info != shared_summarise$region,]
 nrow(shared_summarise)
 unique(shared_summarise$shared_info)
 
@@ -554,8 +531,6 @@ p <- ggplot(input, aes_string("Var1", "Freq", fill = "Var2"))+
   labs(x = "", y = "", title = "")+
   scale_fill_manual(values = col_clone_expanded)+
   coord_flip() +
-  # scale_y_discrete(position = "right", sec.axis = sec_axis(~.)) + 
-  # scale_y_continuous(name = NULL, sec.axis = sec_axis(~., name = "Y-axis Label on right side")) +
   scale_y_reverse()  +
   guides(
     x = "none",
@@ -621,7 +596,6 @@ cs$cs[cs$name == "0010"] <- nrow(shared_info_h[shared_info_h$region_shared_sub =
 cs$cs[cs$name == "0001"] <- nrow(shared_info_h[shared_info_h$region_shared_sub ==  "Private_PBMC"  ,])
 
 
-
 p <- ggbarplot(cs, "name", "cs",
                fill = "grey", color = "grey", 
                label = TRUE, lab.col = "black", lab.pos = "out") + 
@@ -674,8 +648,6 @@ hcc_st@meta.data$bcr <- ifelse(is.na(hcc_st@meta.data$bcr), "other", "bcr")
 hcc_st@meta.data$bcr <- ifelse(hcc_st@meta.data$bcr == "bcr", "bcr", hcc_st@meta.data$Bin_Region)
 hcc_st@meta.data$bcr <- ifelse(hcc_st@meta.data$bcr == "Tumor_capsule", "Invasive_zone", hcc_st@meta.data$bcr)
 hcc_st_e10 <- subset(hcc_st, bcr == "bcr")
-# hcc_st@meta.data$bcr_1 <- hcc_st@meta.data$bcr
-# hcc_st@meta.data$bcr_1[hcc_st@meta.data$bcr_1 == "Tumor_tissue"] <- 
 hcc_st_e10 <-   hcc_st_e10@meta.data %>%
   st_expand_n(
     n = 1, 
@@ -821,7 +793,6 @@ hcc_st@meta.data <-read.table(glue("~/{cur_sample}.txt"),
                               sep = "\t",
                               header = T,
                               row.names = 1) %>% as.data.frame()
-# hcc_st <- ST_nor_sca(hcc_st)
 hcc_st@meta.data$SpotLight_Anno[hcc_st@meta.data$CellSubType == "Tumor"] <- "Tumor"
 hcc_st@meta.data <- as.data.frame(hcc_st@meta.data)
 hcc_st@meta.data$BinID <- rownames(hcc_st@meta.data)
@@ -845,14 +816,14 @@ for (i in 1:ncol(genelist)) {
 colnames(hcc_st@meta.data)[(ncol(hcc_st@meta.data)-1):ncol(hcc_st@meta.data)]<-colnames(genelist)
 SpatialFeaturePython(obj = hcc_st, if_gene = F,
                      if_count = T,
-                     plot_item = "chemokines12", # plot的基因
-                     prefix = glue("{out_dir}"), # 当前路径
+                     plot_item = "chemokines12",
+                     prefix = glue("{out_dir}"),
                      if_tls_contour = "F",
                      name = glue("{cur_sample}_chemokines12"))
 SpatialFeaturePython(obj = hcc_st, if_gene = F,
                      if_count = T,
-                     plot_item = "TLSsignatures", # plot的基因
-                     prefix = glue("{out_dir}"), # 当前路径
+                     plot_item = "TLSsignatures",
+                     prefix = glue("{out_dir}"),
                      if_tls_contour = "F",
                      name = glue("{cur_sample}_TLSsignatures"))
 
@@ -900,20 +871,15 @@ hcc_st@meta.data$SpotLight_Anno[hcc_st@meta.data$SpotLight_Anno == "pDC"] <- "My
 hcc_st@meta.data$TLS_maturity[!hcc_st@meta.data$TLS_maturity %in% c("Mature", "Conforming", "Deviating" )] <- glue("ST{cur_sampleid}_NA")
 hcc_st@meta.data$TLS_maturity[grepl("NA", hcc_st@meta.data$TLS_raw)] <- glue("ST{cur_sampleid}_NA")
 
-# sub_obj <- subset(hcc_st, SpotLight_Anno %in% c("B", "T",  "Endothelial"))
-# sub_obj$SpotLight_Anno <- factor(sub_obj$SpotLight_Anno, levels = c("B", "T",  "Endothelial"))
 sub_obj <- hcc_st
 sub_obj$SpotLight_Anno <- factor(sub_obj$SpotLight_Anno, levels = c("B", "T","Myeloid", "Endothelial", "Plasma", "Fibroblast","Tumor&Hepatocyte") %>% rev())
 chemokines <- c("CXCL13", "CXCR5","CCL19", "CXCR4", "CCR7",  "CCL21", "CXCL12")
 pdf(glue("{out_dir}/chk.all.dot.pdf"), w=5, h=4)
 p_heat <- DotPlot(sub_obj, features = chemokines,
                   group.by='SpotLight_Anno', cols='Spectral') +
-  # coord_flip() + 
   geom_point(aes(size=pct.exp),
              shape = 21,
              colour="black", stroke=0.5) +
-  # guides(size=guide_legend(override.aes=list(shape=21, colour="black", fill="white"))) +
-  # scale_size(breaks = c(0, 20, 40, 60, 80)) + 
   theme(axis.text.x = element_text(angle = 45, hjust = 1, size=8), axis.text.y = element_text(size=8))
 print(p_heat)
 dev.off()
@@ -932,7 +898,6 @@ hcc_st@meta.data$SpotLight_Anno[hcc_st@meta.data$SpotLight_Anno == "pDC"] <- "My
 hcc_st@meta.data$TLS_maturity[!hcc_st@meta.data$TLS_maturity %in% c("Mature", "Conforming", "Deviating" )] <- glue("ST{cur_sampleid}_NA")
 hcc_st@meta.data$TLS_maturity[grepl("NA", hcc_st@meta.data$TLS_raw)] <- glue("ST{cur_sampleid}_NA")
 
-# sub_obj <- subset(hcc_st, SpotLight_Anno %in% c("B", "T",  "Endothelial"))
 sub_obj <- hcc_st
 sub_obj$SpotLight_Anno <- factor(sub_obj$SpotLight_Anno, levels = c("B", "T","Myeloid", "Endothelial", "Plasma", "Fibroblast","Tumor&Hepatocyte") %>% rev())
 chk_count <- sub_obj@assays$Spatial@counts[chemokines, ] %>% t() %>% as.data.frame()
@@ -949,7 +914,6 @@ chk_count$IGH[is.na(chk_count$IGH)] <- 0
 chk_count$IGK[is.na(chk_count$IGK)] <- 0
 chk_count$IGL[is.na(chk_count$IGL)] <- 0
 
-# sub_smrt_bcr_counts <- table(sub_smrt_bcr$Bin50, sub_smrt_bcr$locus) %>% as.data.frame()
 
 Mixcr_TCR_ifo <- readRDS("~/merged_tcr.rds")
 sub_smrt_tcr <- Mixcr_TCR_ifo[Mixcr_TCR_ifo$sample == cur_sampleid,]
@@ -966,12 +930,10 @@ chains <- c("IGH", "IGK", "IGL", "TRA", "TRB")
 chain.chemokine.corr <- data.frame("chain" = chains)
 chemokines <- c("CXCR5","CCL19", "CXCR4",  "CCL21", "CCR7", "CXCL13", "CXCL12")
 
-# Run through combinations antigen receptor chains and chemokines
 for(chemokine in chemokines) {
   corr.vector <- vector()
   for(chain in chains) {
     sub_chk_count <- chk_count[chk_count[,chemokine ]!=0 & chk_count[,chain ]!=0, ]
-    # v1 <- chk_count[,chemokine ]
     
     cor1 <-  cor(sub_chk_count[,chemokine ], sub_chk_count[,chain ], method = "spearman")
     corr.vector <- c(corr.vector, cor1)
@@ -990,7 +952,6 @@ fit_c <- hclust(d , method="ward.D") #进行Ward层次聚类
 d <- dist(chain.chemokine.corr, method = "euclidean")
 fit_r <- hclust(d , method="ward.D") #进行Ward层次聚类
 chain.chemokine.corr.c <- chain.chemokine.corr[, fit_c$order]
-
 
 
 library(corrplot)
@@ -1038,7 +999,6 @@ for (x in top5) {
                    plot_item = "clone",
                    plot_order = c("most_abundant_clone","Tumor"),
                    tmp_color = c("red","#E9ECEB"),
-                   # "#E9ECEB","#FFE8BF","#F9F7EE"
                    name = glue("{x}_{cloneid}_dimplot"))
   tmp_bcr_cloneid <- subset(bcr_heavy, bcr_heavy$sample == x & bcr_heavy$clone_id == cloneid)
   
@@ -1120,11 +1080,6 @@ for (x in top5) {
     column_to_rownames(var="bin_id")
   obj@meta.data$clone <- ifelse(is.na(obj@meta.data$clone), 0, obj@meta.data$clone)
   obj <- subset(obj, tissue == 1)
-  # SpatialFeaturePython(obj = obj, 
-  #                      prefix = glue("{outdir}"),
-  #                      if_gene = F,
-  #                      plot_item = "clone",
-  #                      name = glue("{x}_{cloneid}_featureplot")) 
   obj@meta.data$clone <- ifelse(obj@meta.data$clone != 0, "most_abundant_clone", obj@meta.data$Bin_Region)
   obj@meta.data$clone <- ifelse(obj@meta.data$clone == "Tumor_capsule", "Invasive_zone", obj@meta.data$clone)
   obj@meta.data$clone[obj@meta.data$clone == "Tumor_side_of_Margin_area"] <- "Tumor"
@@ -1165,11 +1120,6 @@ for (x in top5) {
     column_to_rownames(var="bin_id")
   obj@meta.data$clone <- ifelse(is.na(obj@meta.data$clone), 0, obj@meta.data$clone)
   obj <- subset(obj, tissue == 1)
-  # SpatialFeaturePython(obj = obj, 
-  #                      prefix = glue("{outdir}"),
-  #                      if_gene = F,
-  #                      plot_item = "clone",
-  #                      name = glue("{x}_{cloneid}_featureplot")) 
   obj@meta.data$clone <- ifelse(obj@meta.data$clone != 0, "most_abundant_clone", obj@meta.data$Bin_Region)
   obj@meta.data$clone <- ifelse(obj@meta.data$clone == "Tumor_capsule", "Invasive_zone", obj@meta.data$clone)
   obj@meta.data$clone[obj@meta.data$clone == "Tumor_side_of_Margin_area"] <- "Tumor"
@@ -1226,11 +1176,6 @@ for (x in top5) {
     column_to_rownames(var="bin_id")
   obj@meta.data$clone <- ifelse(is.na(obj@meta.data$clone), 0, obj@meta.data$clone)
   obj <- subset(obj, tissue == 1)
-  # SpatialFeaturePython(obj = obj, 
-  #                      prefix = glue("{outdir}"),
-  #                      if_gene = F,
-  #                      plot_item = "clone",
-  #                      name = glue("{x}_{cloneid}_featureplot")) 
   obj@meta.data$clone <- ifelse(obj@meta.data$clone != 0, "most_abundant_clone", obj@meta.data$Bin_Region)
   obj@meta.data$clone <- ifelse(obj@meta.data$clone == "Tumor_capsule", "Invasive_zone", obj@meta.data$clone)
   obj@meta.data$clone[obj@meta.data$clone == "Tumor_side_of_Margin_area"] <- "Tumor"
@@ -1271,11 +1216,6 @@ for (x in top5) {
     column_to_rownames(var="bin_id")
   obj@meta.data$clone <- ifelse(is.na(obj@meta.data$clone), 0, obj@meta.data$clone)
   obj <- subset(obj, tissue == 1)
-  # SpatialFeaturePython(obj = obj, 
-  #                      prefix = glue("{outdir}"),
-  #                      if_gene = F,
-  #                      plot_item = "clone",
-  #                      name = glue("{x}_{cloneid}_featureplot")) 
   obj@meta.data$clone <- ifelse(obj@meta.data$clone != 0, "most_abundant_clone", obj@meta.data$Bin_Region)
   obj@meta.data$clone <- ifelse(obj@meta.data$clone == "Tumor_capsule", "Invasive_zone", obj@meta.data$clone)
   obj@meta.data$clone[obj@meta.data$clone == "Tumor_side_of_Margin_area"] <- "Tumor"
@@ -1301,5 +1241,3 @@ for (x in top5) {
 summary_paratumor <- dplyr::bind_rows(summary_paratumor)
 save_table(summary_paratumor,
            glue("{outdir}/summary_paratumor"), if_csv = T)
-
-

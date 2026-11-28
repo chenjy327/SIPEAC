@@ -44,20 +44,17 @@ class Repair_model(nn.Module):
         
     
     def forward(self, IGH_tokens, IGL_tokens,IGH_mask,IGL_mask, pair_label):        
-        # Encoder
         IGH_out = self.esm_H(IGH_tokens,repr_layers=[self.esm_last_layer]) 
         IGH_emb = IGH_out["representations"][self.esm_last_layer]
         IGL_out = self.esm_L(IGL_tokens,repr_layers=[self.esm_last_layer])
         IGL_emb = IGL_out["representations"][self.esm_last_layer]
         
-        # mean pooling
         IGH_emb = self.masked_mean_pooling(IGH_emb,IGH_mask)
         IGL_emb = self.masked_mean_pooling(IGL_emb,IGL_mask)
         
-        # cosine similarity
         pairwise_score = self.pairwise_cosine_similarity(IGH_emb,IGL_emb) # [B,B]
 
-        # constractive loss
+        # Compute the pairing loss in both retrieval directions.
         loss_HL = multi_positive_contrastive_loss(pairwise_score, self.temperature, pair_label)
         loss_LH = multi_positive_contrastive_loss(pairwise_score.T, self.temperature, pair_label)
         loss = loss_HL+loss_LH
@@ -67,13 +64,11 @@ class Repair_model(nn.Module):
         return score_diag, loss
     
     def get_emb(self, IGH_tokens, IGL_tokens,IGH_mask,IGL_mask):
-        # Encoder
         IGH_out = self.esm_H(IGH_tokens,repr_layers=[self.esm_last_layer]) 
         IGH_emb = IGH_out["representations"][self.esm_last_layer]
         IGL_out = self.esm_L(IGL_tokens,repr_layers=[self.esm_last_layer])
         IGL_emb = IGL_out["representations"][self.esm_last_layer]
         
-        # mean pooling
         IGH_emb = self.masked_mean_pooling(IGH_emb,IGH_mask) # [B,hid]
         IGL_emb = self.masked_mean_pooling(IGL_emb,IGL_mask) # [B,hid]
         return IGH_emb, IGL_emb

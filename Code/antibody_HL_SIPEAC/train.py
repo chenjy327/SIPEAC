@@ -51,7 +51,7 @@ def cal_pair_label(data,H2L_pair_dict,device):
     B = len(heavy_chain_id)
     pair_label = torch.zeros((B,B), dtype=torch.bool, device=device)
 
-    # Traverse the indexes of heavy_chain_id and light_chain_id to fill in the positive sample relationship
+    # A chain can have more than one observed partner.
     for i, hid in enumerate(heavy_chain_id):
         valid_light_ids = H2L_pair_dict[hid]  
         for j, lid in enumerate(light_chain_id):
@@ -88,7 +88,7 @@ def evaluate_all_candidate(model,dataloder,esm_alphabet,device):
     IGH_tensor = torch.nn.functional.normalize(IGH_tensor, dim=1)
     IGL_tensor = torch.nn.functional.normalize(IGL_tensor, dim=1)
 
-    # Calculate the cosine similarity matrix: (N_IGH, D) x (D, N_IGL) = (N_IGH, N_IGL)
+    # Rows index heavy chains and columns index light chains.
     similarity_matrix = IGH_tensor @ IGL_tensor.T  # shape: (N_IGH, N_IGL)            
     
     return IGH_ids,IGL_ids,similarity_matrix
@@ -113,7 +113,6 @@ def train_and_predict(model_class, config, args):
     Seed_everything(seed)
     
 
-    # Training
     log = open(output_path + 'train.log','w', buffering=1)
     Write_log(log, str(config) + '\n')
 
@@ -169,7 +168,6 @@ def train_and_predict(model_class, config, args):
         if epoch<warmup:
             continue
         
-        # Evaluate
         model.eval()
         IGH_ids,IGL_ids,preds_matrix = evaluate_all_candidate(model,valid_dataloader,model.esm_alphabet,device)
         valid_metrics = compute_metrics(IGH_ids,IGL_ids,preds_matrix,valid_dataset.H2L_pair_dict)
@@ -190,7 +188,6 @@ def train_and_predict(model_class, config, args):
             if not_improve_epochs >= patience:
                 break
             
-    # Use the best epoch to test validation again and save some prediction results
     model = model_class(esm_pretrain_model_H,esm_pretrain_model_L,esm_alphabet,temperature,esm_last_layer).to(device)
     state_dict = torch.load(output_path + 'model.ckpt', device)
     model.load_state_dict(state_dict)
@@ -203,7 +200,6 @@ def train_and_predict(model_class, config, args):
 
     torch.cuda.empty_cache()
 
-    # Test
     test_data = pickle.load(open(args.dataset_path + f"/test_data.pkl",'rb'))     
 
     test_dataset = ProteinGraphDataset(test_data, range(len(test_data)))
@@ -222,8 +218,6 @@ def train_and_predict(model_class, config, args):
     with open(output_path + f"test_pred_dict.pkl", "wb") as f:
         pickle.dump(test_pred_dict, f)
     log.close()        
-
-
 
 
 parser = argparse.ArgumentParser()

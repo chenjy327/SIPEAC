@@ -1,8 +1,8 @@
 #### ssDNA h5ad转Seurat和坐标导出 ====
 PROJECT_ROOT <- normalizePath(getwd(), winslash = "/", mustWork = TRUE)
 data_dir <- file.path(PROJECT_ROOT, "data")
-source("Code/Extended_Analyses/utils_io.R")
-source("Code/Extended_Analyses/utils_plot.R")
+source("Code/utils_io.R")
+source("Code/utils_plot.R")
 input_dir <- file.path(data_dir, "hzy")
 processed_dir <- file.path(dirs$processed, "hzy")
 table_dir <- file.path(dirs$tables, "hzy", "ssDNA")
@@ -55,4 +55,3 @@ tb <- readRDS(file.path(input_dir, "ssDNA/merged_bcr.rds"))
 dir.create(dirname(file.path(table_dir, "merged_bcr.csv")), recursive = TRUE, showWarnings = FALSE)
 
 write.csv(tb, file.path(table_dir, "merged_bcr.csv"), row.names = FALSE)
-
