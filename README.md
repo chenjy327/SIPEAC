@@ -41,3 +41,22 @@
 | [utils_io.R](Code/utils_io.R) | Project paths and table I/O. |
 | [utils_plot.R](Code/utils_plot.R), [utils_spatial_plot.py](Code/utils_spatial_plot.py) | Figure export and spatial plotting. |
 | [utils_spatial_expand.R](Code/utils_spatial_expand.R) | Expand spatial regions by a specified number of layers. |
+
+## Demo
+
+Compact anonymized demo datasets and runnable figure scripts are provided in `Code/demo/` (1.9 MB total). Run from the repository root:
+
+```bash
+Rscript Code/demo/run_all_demos.R
+```
+
+| Demo script | Demo data | Panels |
+|---|---|---|
+| [Figure1_demo.R](Code/demo/Figure1_demo.R) | [Figure1_demo.rds](Code/demo/Figure1_demo.rds) | Fig. 1b–e, 1g–h |
+| [Figure2_E3_demo.R](Code/demo/Figure2_E3_demo.R) | [Figure2_E3_demo.rds](Code/demo/Figure2_E3_demo.rds) | Fig. 2e–f; Extended Data Fig. 3b, i, k, l |
+| [Figure3_demo.R](Code/demo/Figure3_demo.R) | [Figure3_demo.rds](Code/demo/Figure3_demo.rds) | Fig. 3h; Extended Data Fig. 7 |
+| [Figure_E1_demo.R](Code/demo/Figure_E1_demo.R) | [Figure_E1_demo.rds](Code/demo/Figure_E1_demo.rds) | Extended Data Fig. 1f, 1g |
+| [Figure_E2_demo.R](Code/demo/Figure_E2_demo.R) | [Figure_E2_demo.rds](Code/demo/Figure_E2_demo.rds) | Extended Data Fig. 2b–e, 2h–i |
+| [Figure_E4j_demo.R](Code/demo/Figure_E4j_demo.R) | [Figure_E4j_demo.rds](Code/demo/Figure_E4j_demo.rds) | Extended Data Fig. 4j |
+
+Outputs are written to `results/demo/` by default.
